@@ -1,0 +1,1182 @@
+command,uses,files,string_count,string_rvas
+call,1416,50,1,0x1ab5adc
+IF,742,54,7,0x1ab2c48 0x1ab2c4c 0x1ea4bdd 0x1eadf81 ...
+PRIVATE,718,52,3,0x1a90a38 0x1ab5ba0 0x1c8f3f0
+then,431,49,1,0x1aaaafc
+Select,393,45,3,0x1aaad94 0x1cccc04 0x1d4dccc
+Params,383,55,2,0x1ae093c 0x1aea304
+Player,358,34,3,0x1ab8ae8 0x1cc8d34 0x1ccf694
+GET,326,42,2,0x1abbecc 0x1b5f05c
+exitWith,309,41,1,0x1ab32a8
+On,275,27,3,0x1ad7af4 0x1b96a38 0x1c78df8
+TRUE,216,43,2,0x1aa5bc4 0x1b42f94
+set,201,36,1,0x1ab7798
+FALSE,148,39,2,0x1ab2ee4 0x1b42f9c
+ID,147,24,7,0x1a91540 0x1abc46c 0x1b4832c 0x1ea42b1 ...
+in,144,35,2,0x1ab7eb8 0x1eb0985
+forEach,144,31,1,0x1ab7e68
+Action,142,24,3,0x1ae8f9c 0x1b89dc8 0x1c926d8
+To,141,32,17,0x1ab8714 0x1cc41b8 0x1d418d4 0x1f4926d ...
+POS,138,20,3,0x1ab9a94 0x1cc5d88 0x1cf4220
+Vehicle,129,18,3,0x1a900a0 0x1aa4d28 0x1bcb4c8
+Format,125,33,2,0x1ae725c 0x1ce41c4
+isNull,121,28,1,0x1ae1f90
+case,117,18,1,0x1ab627c
+AND,112,23,2,0x1aaacdc 0x1bcb150
+Name,105,27,3,0x1a8ed30 0x1ac8560 0x1bff9f0
+KEY,103,20,3,0x1aab9a8 0x1abc468 0x1b5f058
+List,101,30,3,0x1a8ee14 0x1aa34a4 0x1d4d5c8
+else,98,30,1,0x1aaabec
+Toggle,98,25,2,0x1ae1edc 0x1b0a89c
+veh,94,10,1,0x1bb71d0
+COUNT,92,26,3,0x1ab5910 0x1bff9f8 0x1c8664c
+max,89,24,1,0x1ab8944
+isNil,84,19,2,0x1aaadb0 0x1ab5eb0
+min,83,24,1,0x1ab8924
+Value,82,25,3,0x1a94898 0x1ab2f04 0x1ce2ae8
+getVariable,81,24,1,0x1a92f00
+this,78,17,1,0x1ab8ae0
+From,72,27,2,0x1ab1ac4 0x1cc41b0
+AT,69,17,4,0x1ea731d 0x1ea73b5 0x1ea73b9 0x1eb1f71
+diag_tickTime,68,17,1,0x1b67448
+FOR,63,24,2,0x1ab2d84 0x1ab2d88
+configFile,60,12,2,0x1b68c48 0x1b6bae0
+Text,60,16,3,0x1a9c160 0x1abc460 0x1adfd28
+It,60,20,8,0x1eb1e65 0x1eb1e6d 0x1f457c1 0x1f457c5 ...
+Group,58,14,3,0x1a942c0 0x1aa4b30 0x1adfccc
+apply,57,20,1,0x1ab325c
+Time,56,12,3,0x1a8fea4 0x1b3427c 0x1bfed28
+ALIVE,53,20,2,0x1ae215c 0x1c5ea8c
+class,52,12,1,0x1ab1a24
+Map,51,17,2,0x1af7d9c 0x1b2f1dc
+No,51,19,3,0x1ad6abc 0x1ae10a4 0x1ba02b4
+pushBack,51,19,1,0x1ab7818
+speed,50,13,1,0x1ad47bc
+isEqualTo,50,23,1,0x1b1a1e0
+isKindOf,50,18,1,0x1b181d8
+getOrDefault,48,13,1,0x1b5f130
+DO,48,23,17,0x1ab8418 0x1d4f844 0x1eb0b95 0x1eb0b99 ...
+TYPE,48,16,3,0x1ab2eec 0x1ab313c 0x1b48330
+OR,47,20,6,0x1aaace4 0x1bcb154 0x1eb15fd 0x1eb1601 ...
+Vehicles,47,11,2,0x1b66b58 0x1b94618
+Ammo,46,14,2,0x1aa5c3c 0x1b365a4
+Hit,46,4,2,0x1ad47c4 0x1c5dea8
+missionNameSpace,45,18,3,0x1a93068 0x1afd710 0x1b68ae8
+vectorAdd,44,15,1,0x1b26190
+spawn,42,21,1,0x1a9304c
+step,42,17,1,0x1ab87c4
+readOnly,41,15,1,0x1ab33f0
+OF,41,15,7,0x1d61578 0x1ea4c35 0x1ea4c39 0x1ea4c3d ...
+Slider,40,19,1,0x1b93198
+getNumber,39,7,1,0x1af2098
+PATH,39,6,3,0x1a8f7a8 0x1aa4d64 0x1c82d0c
+WITH,39,18,2,0x1ab2e5c 0x1ab2e64
+remoteExecCall,39,14,1,0x1afe948
+AI,39,6,13,0x1b73b48 0x1c81494 0x1ea5d19 0x1f5d261 ...
+State,38,14,2,0x1ac85f8 0x1b157f4
+Air,38,16,2,0x1a9bfcc 0x1c8d9a0
+setVariable,36,20,1,0x1a92eb8
+Target,36,9,3,0x1adfdcc 0x1adfdec 0x1ae0418
+objNull,35,16,2,0x1b658e8 0x1b6baa0
+vectorMultiply,35,9,1,0x1b26398
+getText,35,14,1,0x1af2118
+Side,35,14,3,0x1a9bf60 0x1adfc3c 0x1adfc5c
+World,35,5,2,0x1b702a0 0x1c8ceb0
+box,34,2,1,0x1ae3978
+iS,33,15,3,0x1ea6ee5 0x1eb1cb9 0x1eb1cbd
+DIR,33,8,2,0x1a8f84c 0x1cc5d84
+Primary,32,10,2,0x1ade600 0x1b33e68
+Unit,32,11,2,0x1ad4098 0x1ae06b8
+slot,31,6,1,0x1bbe504
+objectParent,31,14,1,0x1af01a8
+Distance,31,16,2,0x1ad3d60 0x1ad68e8
+Random,31,13,2,0x1ab5408 0x1cf8204
+Help,30,13,2,0x1c749d4 0x1d4d914
+Default,30,16,3,0x1aa48a8 0x1aa4b80 0x1bcb1d8
+By,30,9,19,0x1cbe1bc 0x1ea91f5 0x1ea92fd 0x1ea9305 ...
+index,29,9,1,0x1ab741c
+squad,29,6,1,0x1a91f04
+Enemy,29,10,3,0x1a9c014 0x1b9e660 0x1c5eaa4
+round,29,13,1,0x1ab57b8
+Missile,28,4,2,0x1a9c080 0x1b9ef20
+Options,27,17,3,0x1adf3f0 0x1b044c8 0x1d4cb00
+saved,27,8,1,0x1b89a34
+RE,27,14,3,0x1ea463d 0x1ead8c9 0x1ead9d5
+Enemies,27,11,1,0x1cecb38
+SWITCH,26,18,2,0x1ab2dcc 0x1ab2dd4
+SO,26,13,3,0x1b60b78 0x1f64d49 0x1f64d59
+Faction,26,8,2,0x1aa4c38 0x1cd4360
+Off,25,13,3,0x1b96a34 0x1bc7924 0x1c78df4
+one,25,11,1,0x1b60cac
+SUPPORT,25,6,2,0x1bcb120 0x1c09b38
+CAN,25,12,1,0x1b60ba0
+Sleep,25,11,2,0x1adfd30 0x208597e
+AIM,25,6,2,0x1c5ea3c 0x1c844ec
+Right,24,10,3,0x1ade610 0x1b4834c 0x1c54410
+DATA,24,10,3,0x1a8f7cc 0x1ab2f7c 0x1b48338
+hQ,24,5,19,0x1ea66e9 0x1ea66ed 0x1ea66f1 0x1eb11e1 ...
+body,24,3,1,0x1ab8690
+Marker,24,3,2,0x1aa4b54 0x1ae3200
+Up,23,17,18,0x1b3e498 0x1bcb240 0x1cbcaec 0x1f3f6ed ...
+find,23,10,1,0x1ab7f8c
+int,23,1,1,0x1abe25c
+setVelocity,23,13,1,0x1b07408
+CARGO,23,3,3,0x1ae019c 0x1b2c0a8 0x1b2e734
+radius,23,9,1,0x1b149e4
+visible,22,10,1,0x1b14a58
+Locked,22,5,3,0x1a92ad0 0x1a9c090 0x1bcb3f4
+BACK,22,13,2,0x1b3dca4 0x1c54400
+isNotEqualTo,22,14,1,0x1b28a20
+range,22,8,1,0x1ade3ac
+WHILE,22,14,2,0x1ab2c9c 0x1ab2ca4
+remoteExec,22,9,1,0x1afe828
+role,22,2,1,0x1aa5658
+crew,22,9,1,0x1ae1c5c
+deleteVehicle,22,11,1,0x1ae6718
+light,22,2,1,0x1aeae3c
+createHashMap,21,11,1,0x1b5ec38
+NEW,21,7,1,0x1cc0f98
+ATTACK,21,7,3,0x1b70fdc 0x1cc4a80 0x1cc57a0
+createHashMapFromArray,20,14,1,0x1b5edb8
+Turn,20,10,1,0x1cbd338
+bG,20,4,1,0x1ea5185
+isPlayer,20,10,1,0x1aeb960
+profileNamespace,19,7,2,0x1b67b80 0x1b6bb20
+nil,19,14,1,0x1ab33fc
+BackPack,19,5,3,0x1aef730 0x1b4d230 0x1b5f7c8
+Radio,19,4,2,0x1b5f75c 0x1b6c8d0
+WP,19,3,5,0x1ea62b1 0x1ea62b5 0x1ea6339 0x1f3f6b1 ...
+Rows,18,4,2,0x1a8ff88 0x1b9585c
+Title,18,4,3,0x1a91ee0 0x1b367fc 0x1bfed30
+STR,18,3,2,0x1ab5e14 0x1ae10c4
+dist,18,3,1,0x1c91fd0
+displayName,18,11,2,0x1aa4a80 0x1b89050
+Lock,18,4,2,0x1a92c7c 0x1b3665c
+CfgWeapons,18,6,2,0x1b4b980 0x1b5fa60
+toLower,18,6,1,0x1ab6a18
+BS,18,1,3,0x1ea6e65 0x1ea6e75 0x1eb1c81
+Plane,18,3,2,0x1ae1998 0x1c8d9a4
+STACK,17,3,3,0x1aba03c 0x1ae0c54 0x1cbfedc
+Cursor,17,3,2,0x1b37534 0x1b97214
+deleteAt,17,9,1,0x1ab7978
+Left,17,9,3,0x1ade608 0x1b48344 0x1c54408
+A3,17,9,5,0x1ab1efc 0x1ba2d8c 0x1e9ff99 0x1e9ff9d ...
+Draw,17,7,2,0x1b2f154 0x1b4c89c
+setPosASL,17,9,1,0x1b071d0
+ANY,17,8,3,0x1ab28e4 0x1ab2ad8 0x1ab3408
+OTHER,17,10,3,0x1ae02b8 0x1ba191c 0x1bc6efc
+BE,17,12,5,0x1b53cdc 0x1ea4681 0x1ead95d 0x1f49011 ...
+active,17,3,1,0x1b534f8
+Cam,17,1,1,0x1eb0358
+vectorNormalized,17,7,1,0x1afcc10
+src,17,3,3,0x1ce419c 0x1f582f0 0x1f58300
+Uav,17,1,3,0x1afc18c 0x1b25c40 0x1b26044
+All,16,11,3,0x1ae0f9c 0x1b3e950 0x1b9c830
+Loaded,16,9,2,0x1aba924 0x1c5e70c
+Muzzle,16,6,2,0x1b08690 0x1b5f704
+setDamage,16,7,1,0x1b07730
+AGLToASL,16,10,1,0x1ae2700
+Free,16,7,1,0x1a908fc
+Next,16,6,1,0x1cbd84c
+cfg,16,5,1,0x1ababc0
+Take,16,6,1,0x1c5dec0
+Stats,16,2,2,0x1ad4614 0x1b84d8c
+Out,16,8,2,0x1c3e308 0x1cc7d78
+hits,16,4,1,0x1bb6f08
+start,16,5,1,0x1ad45a8
+end,16,5,1,0x1afb0c0
+MY,16,6,5,0x1b3f2bc 0x1ea927d 0x1ea9281 0x1ea9345 ...
+getPosATL,16,10,1,0x1ae2960
+createVehicle,16,10,1,0x1aeaaf0
+Display,15,4,3,0x1adfed0 0x1adfef0 0x1ae0640
+Info,15,5,1,0x1c14c70
+vectorDiff,15,5,1,0x1b261e0
+Angle,15,4,2,0x1b043f8 0x1d557ac
+getPosASL,15,11,1,0x1ae2810
+Velocity,15,10,2,0x1ae2ba8 0x1d55780
+AS,15,8,3,0x1ea6e5d 0x1ea6e61 0x1eb1c75
+Uniform,15,2,2,0x1aef768 0x1b5f7c0
+V0,15,2,11,0x1e9f1c1 0x1e9f1c5 0x1e9f251 0x1f24eed ...
+tab,15,3,1,0x1ab8d30
+findIf,15,10,1,0x1ab7d14
+Items,15,6,2,0x1abd790 0x1b2f7a8
+Campaign,15,4,3,0x1ad4760 0x1b89a28 0x1d3f4d8
+ASLToAGL,15,10,1,0x1ae2738
+NEVER,15,8,1,0x1bcb24c
+getPos,15,8,1,0x1ae245c
+bomb,15,5,1,0x1ba2014
+Code,14,5,3,0x1ab2ecc 0x1ab2ed4 0x1ab2edc
+Players,14,8,2,0x1ad63b8 0x1b01618
+Center,14,6,3,0x1b19d64 0x1ba27cc 0x1cce710
+distance2D,14,9,1,0x1b06ee8
+AUTO,14,4,3,0x1bcb18c 0x1be8104 0x1c128d0
+fill,14,2,1,0x1b2b208
+Near,14,7,2,0x1b321c0 0x1beae44
+DT,14,2,25,0x1ea732d 0x1eb1e45 0x1eb1e49 0x1eb1e4d ...
+Camera,14,6,2,0x1ad6b58 0x1b35a28
+Weapons,14,6,2,0x1b08a60 0x1c65d68
+ME,14,7,5,0x1b97af0 0x1ea4621 0x1ea4625 0x1ea46ad ...
+Units,14,8,3,0x1ad4a0c 0x1ae1df0 0x1c920dc
+dynamic,13,9,1,0x1c92bc8
+isClass,13,5,1,0x1af1e68
+ctrl,13,3,1,0x1af8ffc
+DRIVER,13,6,3,0x1aa6718 0x1ae1c84 0x1b2e72c
+Km,13,9,3,0x1eb03a9 0x1f6154d 0x1f6155d
+BLACK,13,6,2,0x1c8334c 0x1cee15c
+CfgMagazines,13,5,2,0x1aa6388 0x1d00508
+request,13,2,1,0x1d459b0
+HOLD,13,5,1,0x1bcb0f0
+now,13,5,1,0x1bb76a0
+Markers,13,4,2,0x1aa7578 0x1bcb718
+FLY,13,8,1,0x1bcb274
+Waypoint,13,4,3,0x1aa4b48 0x1ae35e0 0x1bcb208
+Down,12,9,3,0x1b3e490 0x1bcb244 0x1bfdee8
+Scroll,12,1,1,0x1ccc4a8
+getRelPos,12,9,1,0x1b06e20
+mass,12,3,1,0x1add1ac
+SC,12,1,10,0x1ea3de9 0x1ea3df9 0x1ea3dfd 0x1ea3ee9 ...
+Control,12,3,3,0x1a9d938 0x1adff58 0x1adff60
+Position,12,4,3,0x1ad4520 0x1b36588 0x1b42e90
+Kills,12,2,2,0x1ad4704 0x1bff904
+infinite,12,6,1,0x1c683a0
+Land,12,5,3,0x1b099cc 0x1c14d04 0x1c54494
+OBJ,12,1,2,0x1ae1f8c 0x1c833b8
+isEqualType,11,6,1,0x1b0cfa0
+open,11,7,1,0x1b84f80
+findDisplay,11,7,1,0x1af2e60
+LOAD,11,5,2,0x1aef1d4 0x1bcb074
+Sx,11,3,8,0x1d10667 0x1ea8c11 0x1ea8c85 0x1eb2f4d ...
+paa,11,7,1,0x1abab6c
+Heal,11,6,2,0x1c1289c 0x1cc4ae4
+nearEntities,11,8,1,0x1b1a0f8
+vectorMagnitude,11,6,1,0x1afcb20
+Menu,11,5,2,0x1b970b8 0x1c92828
+not,11,7,1,0x1ab58d4
+CfgAmmo,11,5,1,0x1b5e4c8
+Vest,11,2,2,0x1aef798 0x1b5f7b4
+Missions,11,4,3,0x1a91b88 0x1b898f8 0x1d3f520
+Run,11,7,2,0x1b3dd4c 0x1b3e2ac
+Delete,11,6,2,0x1ab19f8 0x1b3a8bc
+getDir,11,8,1,0x1ae29c8
+configOf,11,6,1,0x1b015d0
+CAN_COLLIDE,11,7,1,0x1bcb278
+addEventHandler,10,5,1,0x1b11f00
+sin,10,4,1,0x1ab52dc
+Weapon,10,5,2,0x1b09718 0x1b487b8
+CfgVehicles,10,6,2,0x1aa4bb0 0x1aa4e90
+GUNNER,10,6,3,0x1ae0184 0x1ae1c54 0x1b9b4b4
+Go,10,8,2,0x1eb0bc1 0x1eb0bc5
+Mission,10,4,3,0x1ad4758 0x1b6bb00 0x1cc4d70
+Move,10,5,3,0x1b0b69c 0x1b35b38 0x1bcb038
+Drive,10,3,1,0x1d5567c
+ARMA,10,8,1,0x1c78db8
+Paused,10,1,1,0x1beae68
+Music,10,1,2,0x1b367d8 0x1b6d588
+Hr,10,2,14,0x1ce4148 0x1eb15c5 0x1f2a1a1 0x1f5c95d ...
+preset,10,3,1,0x1b73ee0
+heading,10,4,1,0x1b073b8
+Vel,10,2,4,0x1f608bc 0x1f608d0 0x1f60928 0x1f6093c
+Sound,9,4,2,0x1ae123c 0x1b367a0
+UNLOCKED,9,3,1,0x1bcb3e8
+param,9,9,1,0x1aea288
+floor,9,4,1,0x1ab5748
+Keys,9,5,2,0x1b3167c 0x1b36f0c
+LIMITED,9,1,1,0x1bcb168
+rifle,9,1,1,0x1b33b8c
+Launcher,9,1,2,0x1b59528 0x1c16d28
+Play,9,5,2,0x1bb776c 0x1bcb33c
+City,9,2,1,0x1b705a8
+setPosATL,9,8,1,0x1b072a0
+drawIcon3D,9,6,1,0x1afbae0
+movement,9,3,1,0x1cc5170
+FIRE,9,7,3,0x1ad6b48 0x1ae12d0 0x1c2d758
+inputAction,9,4,1,0x1aed5b0
+Goggles,9,3,2,0x1aef930 0x1b5f778
+bodies,9,3,1,0x1ba028c
+presets,9,2,1,0x1add0b8
+TASK,9,1,3,0x1b16f90 0x1bfe6a4 0x1bfe74c
+Shot,9,2,2,0x1aff774 0x1bb8ea0
+Curator,9,1,2,0x1b76270 0x1c66ed0
+IsMultiplayer,8,6,2,0x1b2f450 0x1b67c80
+Combat,8,4,3,0x1ad3bd0 0x1bcb1c4 0x1bcbb7c
+args,8,3,1,0x1adf888
+ctrlSetBackgroundColor,8,6,1,0x1b1db90
+Top,8,5,3,0x1b48340 0x1b960ec 0x1c682dc
+toFixed,8,5,2,0x1aba0a8 0x1b007c0
+ctrlCommit,8,4,1,0x1b1db00
+save,8,6,1,0x1b759a4
+eyePos,8,3,1,0x1ae2888
+moveOut,8,5,1,0x1aed9d8
+YEt,8,6,1,0x1eb1e54
+Handgun,8,1,3,0x1b3ec08 0x1b4c100 0x1b6c890
+an,8,5,3,0x1eb0911 0x1eb091d 0x1eb0921
+typeOf,8,4,1,0x1ae8dcc
+Category,8,3,2,0x1aa4eb0 0x1d77fe8
+played,8,1,1,0x1b94b18
+Friendly,8,4,3,0x1a9c008 0x1b9e668 0x1cb5a30
+CLEAR,8,8,1,0x1cc0b8c
+cos,8,3,1,0x1ab5490
+Command,8,3,3,0x1ae06e8 0x1bb9030 0x1bcb1f0
+Soldier,8,3,2,0x1ae3cd0 0x1c5ea18
+Capture,8,2,1,0x1b970b0
+Super,8,3,1,0x1c69238
+Night,8,2,2,0x1ad68c8 0x1c8cd40
+mods,8,3,1,0x1b30038
+mod,8,4,1,0x1a93c24
+Targets,8,3,2,0x1b27e70 0x1cbe288
+effectiveCommander,8,6,1,0x1aec258
+Ship,8,7,1,0x1c8d9bc
+DEST,8,1,8,0x1b4826a 0x1b4827a 0x1b4828a 0x1b4829a ...
+Size,7,5,2,0x1a94878 0x1ce3eec
+FRONT,7,4,2,0x1b3dc9c 0x1c682e0
+addMissionEventHandler,7,3,1,0x1af14e8
+host,7,6,1,0x1ba2768
+bind,7,7,1,0x1d42fdc
+entry,7,3,1,0x1c14b78
+ctrlSetPosition,7,4,1,0x1b1d848
+regexReplace,7,3,1,0x1b293e8
+Bar,7,2,2,0x1b96fe0 0x1eb1684
+VAR,7,2,2,0x1ab3084 0x1ab6190
+saveProfileNamespace,7,6,1,0x1b67be0
+HEAD,7,3,2,0x1b3dc38 0x1d49f94
+Gear,7,7,2,0x1b3e8c8 0x1c4b614
+sort,7,4,1,0x1ab7a04
+MG,7,1,2,0x20e0a91 0x20fe17b
+FULL,7,3,2,0x1b1f360 0x1bcb170
+getArray,7,3,1,0x1af2010
+bm,7,1,1,0x1eb0365
+ItemInfo,7,1,1,0x1c8bf68
+Af,7,2,10,0x1eae071 0x1eae079 0x1f59d69 0x1f59d6d ...
+e10,7,1,2,0x1f24b18 0x1f24b28
+TRAINING,7,2,1,0x1c8ce48
+factions,7,3,1,0x1b2e288
+Civilian,7,7,2,0x1ae1e18 0x1b48690
+Grid,7,5,2,0x1ae7550 0x1b448b4
+zero,7,3,1,0x1b60ca4
+Nothing,7,6,3,0x1a8ed20 0x1ab2a80 0x1ab2aa0
+through,7,6,1,0x1cfbba8
+stamina,7,3,1,0x1b26c28
+aiming,7,3,1,0x1b3dc10
+amount,7,2,1,0x1b0de50
+Bo_GBU12_LGB,7,5,1,0x1bc0988
+Damage,7,3,2,0x1ae2d28 0x1c2d7a8
+cba,7,3,1,0x1ab59b8
+Deleted,7,5,1,0x1c5dea0
+Aircraft,7,3,2,0x1b04b20 0x1b3b6c0
+setVectorDirAndUp,7,5,1,0x1b16278
+isServer,6,6,1,0x1b65790
+rainbow,6,2,1,0x1b25510
+Header,6,3,1,0x1b314d4
+DELAY,6,5,3,0x1a92408 0x1aeb13c 0x1b7092c
+waitUntil,6,6,1,0x1ab32b8
+safeZoneH,6,4,1,0x1b67780
+font,6,3,1,0x1aa00a0
+Session,6,3,2,0x1ba2758 0x1bc9358
+Mode,6,4,2,0x1aa4b5c 0x1b019d0
+Px,6,2,37,0x1aa3590 0x1ad9570 0x1ada0b0 0x1adabf0 ...
+rY,6,1,8,0x1ea9385 0x1ea9389 0x1f6c759 0x1f6c75d ...
+Point,6,3,2,0x1ac1410 0x1c692f4
+Categories,6,2,1,0x1d74ca0
+BUSY,6,1,2,0x1cc5d4c 0x1cc7d70
+Tank,6,4,2,0x1ae1938 0x1b762a4
+Medic,6,3,2,0x1b3e5fc 0x1cbe1c0
+Sl,6,1,4,0x1f606ad 0x1f606b1 0x1f606d9 0x1f606dd
+Lr,6,2,11,0x1f63d45 0x1f63d49 0x1f63d6d 0x1f63d81 ...
+smoke,6,3,1,0x1ad6b50
+NV,6,2,9,0x1a9c030 0x1ea7f41 0x1ea7f45 0x1edccfc ...
+PrimaryWeapon,6,3,2,0x1b3eb70 0x1b69b58
+addWeapon,6,1,1,0x1b08c18
+getMarkerPos,6,2,1,0x1ae2e90
+sideUnknown,6,2,1,0x1b662a8
+started,6,2,1,0x1b82a18
+mapGridPosition,6,5,1,0x1aefec0
+Civilians,6,2,1,0x1cecb40
+vX,6,1,4,0x1f4ce41 0x1f4ce45 0x1f4ce51 0x1f4ce55
+VY,6,1,7,0x1ea92bd 0x1eb34d5 0x1eb34d9 0x1f6c3ed ...
+None,6,5,3,0x1aa25cc 0x1b4c3f0 0x1bb7784
+cancel,6,2,1,0x1c14cac
+Unlock,6,4,2,0x1ad1d98 0x1cbd854
+pushBackUnique,6,4,1,0x1ab78a8
+positionCameraToWorld,6,2,1,0x1af2240
+DELTA,6,2,2,0x1bcb458 0x1cc3f70
+setUnitLoadout,6,4,1,0x1b0ed20
+deleteMarkerLocal,6,3,1,0x1ae8a48
+addItemCargoGlobal,6,2,1,0x1b0f848
+Fog,6,3,2,0x1ad6964 0x1cf38b4
+Captive,6,3,2,0x1ad3bc0 0x1ae5ea8
+Stand,6,2,2,0x1b3e4a4 0x1cc5e2c
+vectorCrossProduct,6,3,1,0x1b26230
+drop,6,3,1,0x1b693cc
+emptyPositions,6,2,1,0x1b169d8
+moveInAny,6,3,1,0x1b260e8
+nearestObjects,6,5,1,0x1aebb48
+camPos,6,1,2,0x1bdaf18 0x1c54558
+Mouse,6,1,1,0x1adf8bc
+interval,6,3,1,0x1b15fd8
+terminal,6,1,1,0x1b33d80
+Done,6,3,3,0x1b82630 0x1b82a00 0x1c5ea48
+Mines,6,1,2,0x1aa5c34 0x1c34200
+Model,6,1,2,0x1ae0a30 0x1d732e4
+CfgPatches,5,2,2,0x1a8ee20 0x1aa33e0
+ARTILLERY,5,3,1,0x1c926f0
+Singleplayer,5,5,1,0x1b87138
+SUB,5,1,1,0x1b60ba8
+safeZoneY,5,4,1,0x1b676e0
+ctrlCreate,5,4,1,0x1b1e850
+ESC,5,3,1,0x1b60bac
+BR,5,2,11,0x1ab8d00 0x1ce2264 0x1f624d9 0x1f624ed ...
+displayCtrl,5,1,1,0x1af4980
+wss,5,3,1,0x1abab84
+BASE,5,3,2,0x1bc6f28 0x1c631c0
+fov,5,2,1,0x1c89a28
+setVectorDir,5,4,1,0x1b16220
+Normal,5,5,2,0x1ae1ba4 0x1b43a5c
+Server,5,4,2,0x1a915e0 0x1b6bb7c
+DEFINE,5,3,2,0x1abb548 0x1b6239c
+Magazines,5,4,2,0x1b0f308 0x1c65d80
+machine,5,3,1,0x1d50250
+gun,5,4,1,0x1c5b574
+LEADER,5,4,3,0x1ae4194 0x1bcb05c 0x1cbfa18
+WS,5,1,14,0x1b61bb1 0x1d4fa20 0x1eb1d1d 0x1f64bed ...
+Safe,5,2,3,0x1ad3bc8 0x1bcb1b4 0x1c6d4c0
+configClasses,5,3,1,0x1afd698
+ms,5,1,1,0x1ac178c
+Headgear,5,3,2,0x1aef8f8 0x1b5f748
+unlinkItem,5,3,1,0x1b0e478
+linkItem,5,3,1,0x1b0e380
+Simulation,5,5,2,0x1aa4e80 0x1b6c748
+item,5,4,1,0x1b0e374
+send,5,4,1,0x1d433d4
+cursorObject,5,4,1,0x1b679e0
+AllVehicles,5,5,1,0x1aa4bf8
+publicVariable,5,3,1,0x1ae6e68
+INCAPACITATED,5,3,1,0x1cc5de8
+INTERNAL,5,4,3,0x1ae0178 0x1b35b40 0x1b5def0
+diag_deltaTime,5,5,1,0x1b67480
+volume,5,1,1,0x1b0fbc0
+STATUS,5,3,2,0x1a93bc8 0x1cc0aec
+IMAGE,5,2,2,0x1a90a28 0x1ae1714
+Reload,5,3,3,0x1ad8d38 0x1c865a8 0x1cc57c8
+hour,5,2,1,0x1b37e14
+Far,5,4,3,0x1b321c8 0x1beae38 0x1cc0a04
+cursorTarget,5,2,1,0x1b67a40
+JOIN,5,1,2,0x1b0b5f4 0x1bcb054
+setVehicleAmmo,5,4,1,0x1b15488
+Man,5,3,2,0x1a9c060 0x1aa4bf4
+Turret,5,2,3,0x1ad8f10 0x1b2e750 0x1bcb5ec
+moveInDriver,5,2,1,0x1b0ca98
+engineOn,5,4,3,0x1b123a8 0x1c54560 0x1c67240
+Source,5,2,2,0x1add514 0x1d78434
+configName,5,2,1,0x1af1c10
+Helicopter,5,4,2,0x1ae19c0 0x1c8d9b0
+Axis,5,1,2,0x1b59a18 0x1cba3a8
+TREE,5,2,3,0x1ad6ad0 0x1ae0b20 0x1c69248
+isUAV,5,2,1,0x1aa4cd0
+createVehicleLocal,5,1,1,0x1b03d58
+width,4,3,1,0x1ad4518
+getPlayerUID,4,3,1,0x1aefe10
+safeZoneX,4,4,1,0x1b67680
+ctrlDelete,4,4,1,0x1af4028
+admin,4,3,1,0x1b6a548
+callback,4,2,1,0x1b830b0
+CX,4,1,8,0x1ea8bb5 0x1ea8bb9 0x1edcc90 0x1f4c96d ...
+CY,4,1,9,0x1ea91f9 0x1ea91fd 0x1ea930d 0x1ea9311 ...
+ALIGN,4,2,2,0x1b9584c 0x1beae4c
+Empty,4,4,3,0x1b30284 0x1b34224 0x1cb5a3c
+playSoundUI,4,3,1,0x1b03048
+aimPos,4,3,1,0x1ae28fc
+who,4,2,1,0x1b1a248
+Grenade,4,2,1,0x1ba36c8
+aA,4,1,4,0x1ea3375 0x1eabdf5 0x1f54f9d 0x1f54fd1
+initSpeed,4,2,1,0x1c8bbb0
+modes,4,1,1,0x1ad3d94
+score,4,1,1,0x1ad46c4
+sqrt,4,2,1,0x1ab56e8
+compatibleMagazines,4,2,1,0x1b02bf8
+MZ,4,1,3,0x1ea9885 0x1ea9901 0x1ea9905
+indirectHit,4,1,1,0x1c3f738
+gl,4,1,2,0x1eaff4d 0x1eaff59
+Ti,4,1,26,0x1c86648 0x1ea5d89 0x1ea5d91 0x1ea5d95 ...
+handgunWeapon,4,3,1,0x1b69c50
+BUILDING,4,3,3,0x1ad6a90 0x1ae0b40 0x1ae0d38
+Space,4,3,2,0x1aa535c 0x1cc7e34
+Destroy,4,3,3,0x1b5f6e0 0x1bcb040 0x1c34b90
+CONVOY,4,2,1,0x1c544bc
+MOVING,4,4,2,0x1cc5e04 0x1ce204c
+Person,4,4,2,0x1ae9cb4 0x1afc674
+Chat,4,3,1,0x1bbc4f8
+Commander,4,2,3,0x1ae4358 0x1b9b4a8 0x1bcb5e0
+Killed,4,2,3,0x1ad4454 0x1c5de94 0x1cbdb3c
+RED,4,4,1,0x1cbdbd4
+Py,4,1,36,0x1aa3598 0x1ad9578 0x1ada0b8 0x1adabf8 ...
+hI,4,1,11,0x1ea5d31 0x1eaed5d 0x1eaee4d 0x1eaee55 ...
+cameraEffect,4,2,2,0x1b0fe80 0x1c8eb90
+ANNOUNCE,4,1,1,0x1d4cb18
+FILE,4,1,2,0x1b2eadc 0x1cbdc28
+length,4,1,1,0x1bb702c
+PLAYING,4,1,1,0x1bc7040
+Moves,4,4,2,0x1b4d694 0x1c1ba24
+close,4,4,1,0x1d4a650
+Respawn,4,2,2,0x1b314a8 0x1b36d30
+TEAM,4,2,3,0x1ae06c8 0x1cc0c24 0x1cc4138
+Fuel,4,2,2,0x1ae3e88 0x1b365ac
+Debug,4,2,3,0x1bc70bc 0x1cfd0cc 0x1d40478
+Console,4,2,1,0x1bc71b8
+Wait,4,1,3,0x1c1baa8 0x1cbce24 0x1cc4a78
+Cursors,4,3,1,0x1cd7ed8
+Terrain,4,4,2,0x1b73ef0 0x1ba36a0
+Slow,4,2,2,0x1b42f00 0x1bcb194
+setAccTime,4,2,1,0x1ae7a50
+getUnitLoadout,4,3,1,0x1aefa30
+AROUND,4,3,1,0x1cc5da0
+weight,4,2,1,0x1b240bc
+SEARCH,4,3,1,0x1d4dce0
+explosive,4,1,1,0x1b97b08
+rate,4,2,1,0x1b44cb0
+STATIC,4,2,3,0x1b3e27c 0x1bcb4bc 0x1c8d974
+OK,4,1,10,0x1a93b6c 0x1aaba50 0x1b85170 0x1eaf751 ...
+CIRCLE,4,2,1,0x1bcb178
+ground,4,2,1,0x1a9bfd0
+duration,4,2,1,0x1ae5908
+createVehicleCrew,4,4,1,0x1afc3c8
+Objects,4,2,2,0x1b68e38 0x1b73ee8
+allDeadMen,4,3,1,0x1b67180
+removeMissionEventHandler,4,1,1,0x1af1610
+MapSingleClick,4,1,1,0x1c5e750
+setLightBrightness,4,1,1,0x1b16108
+modNames,4,1,1,0x1b84a58
+displayAddEventHandler,3,3,1,0x1b1c7f8
+f4,3,3,1,0x1ea04e5
+Context,3,3,2,0x1aba910 0x1b33c28
+pixelW,3,3,1,0x1b6792c
+pixelH,3,3,1,0x1b67984
+X0,3,1,6,0x1f24fa9 0x1f24fb9 0x1fe4489 0x2001839 ...
+y0,3,1,1,0x1e9f259
+ctrlSetStructuredText,3,3,1,0x1b1e300
+parseText,3,3,1,0x1ae9770
+ctrlSetText,3,2,1,0x1af3de8
+safeZoneW,3,3,1,0x1b67730
+joinString,3,3,1,0x1ab76c8
+tY,3,1,17,0x1ea93a5 0x1ea93a9 0x1f4daa5 0x1f4daa9 ...
+Continue,3,2,2,0x1aaaae8 0x1c8cdc8
+Frame,3,2,2,0x1ab2f40 0x1ae7bd8
+soundSelect,3,2,1,0x1ce2a18
+acos,3,3,1,0x1ab5570
+magazine,3,3,1,0x1ad6c98
+Engine,3,2,2,0x1ad6ac0 0x1c128c4
+Rangefinder,3,1,1,0x1bbf388
+HE,3,2,13,0x1ea4601 0x1ea4609 0x1ead889 0x1ead88d ...
+Engineer,3,1,2,0x1b5a390 0x1c633a8
+kiT,3,1,1,0x1ea7424
+mine,3,3,1,0x1b258e8
+GPS,3,2,2,0x1b5f764 0x1b6c8d8
+Vm,3,1,13,0x1eb03ed 0x1f61001 0x1f61005 0x1f61011 ...
+NVG,3,1,3,0x1b4c108 0x1b5f744 0x1c86644
+ABS,3,2,2,0x1ab5714 0x1c544e4
+iI,3,1,6,0x1ea5d35 0x1ea5d39 0x1eaed61 0x1eaed65 ...
+clearItemCargoGlobal,3,3,1,0x1ae63b8
+clearMagazineCargoGlobal,3,3,1,0x1ae6358
+clearWeaponCargoGlobal,3,3,1,0x1ae62c8
+clearBackpackCargoGlobal,3,3,1,0x1ae6378
+SecondaryWeapon,3,3,2,0x1b3eb80 0x1b69bd8
+assignedItems,3,3,1,0x1aef9d0
+FirstAidKit,3,2,1,0x1b5f738
+running,3,3,1,0x1cc77c8
+RES,3,2,2,0x1bcb5f4 0x1d0d0f8
+ROOT,3,1,3,0x1b1ca1c 0x1b3f2a8 0x1b88788
+getFriend,3,3,1,0x1b192d0
+accuracy,3,1,1,0x1b32340
+profile,3,3,1,0x1b6bb18
+used,3,1,1,0x1ad45dc
+Fired,3,2,1,0x1c5df14
+Bullet,3,1,1,0x1c2d70c
+SP,3,1,2,0x1b73d1c 0x1ea6331
+hands,3,2,1,0x1bd6ab8
+ppEffectEnable,3,1,1,0x1ba2538
+getPosASLVisual,3,3,1,0x1ae25a8
+Stop,3,2,3,0x1b0c078 0x1b3e324 0x1c1bd8c
+sideChat,3,2,1,0x1b0a4b8
+Resources,3,2,2,0x1af97d0 0x1cc77f8
+Repair,3,3,3,0x1c6720c 0x1cbe1e4 0x1cc4aec
+Revive,3,2,1,0x1b3dc84
+BRAKE,3,2,2,0x1bd20e0 0x1beae3c
+Stealth,3,2,2,0x1ad3bd8 0x1bcb1d0
+Effects,3,3,2,0x1bbe918 0x1bcb780
+acceleration,3,2,1,0x1c1b9b0
+INSTANT,3,3,1,0x1bc6f20
+Weather,3,2,2,0x1b37d60 0x1bb9088
+YY,3,1,3,0x1eb34f9 0x1f4d755 0x1f4d765
+prefix,3,1,1,0x1abac58
+VIEW,3,2,3,0x1ae12d8 0x1cccbfc 0x1ccfa6c
+silent,3,2,1,0x1bbe9c0
+setDir,3,3,1,0x1b073c0
+Mo,3,1,2,0x1f67499 0x1f674a9
+createMarkerLocal,3,3,1,0x1ae8918
+setMarkerTypeLocal,3,3,1,0x1b07e10
+setMarkerColorLocal,3,3,1,0x1b08208
+setMarkerTextLocal,3,3,1,0x1b125a8
+addMagazineCargoGlobal,3,1,1,0x1b0f648
+GREEN,3,3,1,0x1cbdbbc
+WHITE,3,2,2,0x1cbdbc4 0x1cf3908
+BLUE,3,3,1,0x1cbdbb4
+show,3,2,1,0x1ae6980
+remoteControl,3,2,1,0x1b1a250
+switchCamera,3,2,1,0x1affdf8
+createGroup,3,3,2,0x1ae86e8 0x1b34e70
+createUnit,3,3,1,0x1b0fad0
+Groups,3,1,2,0x1ad4b54 0x1b03428
+allPlayers,3,2,1,0x1b67028
+Tasks,3,1,2,0x1b8c2d0 0x1ced344
+openMap,3,2,1,0x1ae7b00
+setCaptive,3,2,1,0x1b06000
+getAssignedCuratorLogic,3,2,1,0x1afa418
+Commands,3,2,2,0x1adf520 0x1b6b438
+getTerrainHeightASL,3,3,1,0x1af07d0
+Small,3,2,2,0x1b62fdc 0x1b9198c
+DESTROYED,3,2,2,0x1a9c020 0x1c5ea80
+Trees,3,3,2,0x1ad6910 0x1c8cd50
+hurt,3,1,1,0x1c6d4a0
+setFuel,3,2,1,0x1b0de58
+Local,3,3,2,0x1ae22bc 0x1ba0180
+setVelocityModelSpace,3,2,1,0x1b07418
+Overcast,3,2,2,0x1b0da18 0x1cfbe08
+Rain,3,2,2,0x1ad68c0 0x1c69428
+rocket,3,2,1,0x1ba1fe0
+textures,3,1,1,0x1b2e2a0
+Uc,3,1,7,0x1eacb51 0x1eacb55 0x1eacb59 0x1eacb5d ...
+allowDamage,3,3,1,0x1b07828
+addWaypoint,3,2,2,0x1b13ea0 0x1b351a8
+setWaypointType,3,2,1,0x1b14090
+setCurrentWaypoint,3,2,1,0x1b17e78
+deleteVehicleCrew,3,2,1,0x1af9ac8
+WeaponHolder,3,3,2,0x1ba0200 0x1bbe398
+GroundWeaponHolder,3,3,1,0x1aa2238
+WeaponHolderSimulated,3,3,1,0x1bbf9f8
+Layer,3,1,2,0x1b17b2c 0x1b35ae4
+lightning,3,2,1,0x1d5feb0
+lightpoint,3,1,1,0x1ad6b28
+setLightDayLight,3,1,1,0x1b25648
+setLightColor,3,1,1,0x1b16098
+setLightAmbient,3,1,1,0x1b160c8
+setParticleRandom,3,1,1,0x1b15e00
+setParticleCircle,3,1,1,0x1b15ec8
+CAT,3,1,2,0x1abb6d8 0x1d4c3e4
+Sh_82mm_AMOS,2,2,1,0x1bc1428
+M_Titan_AT,2,2,1,0x1bc1c80
+EachFrame,2,2,1,0x1c5e808
+KeyDown,2,2,1,0x1cd6788
+FiredMan,2,2,1,0x1c5df08
+NUM,2,2,1,0x1ab3080
+Description,2,2,3,0x1a9bdb0 0x1b36548 0x1ccf618
+parseNumber,2,2,1,0x1ab67b8
+amp,2,2,1,0x1abbf14
+LT,2,2,15,0x1abbf28 0x1ea7339 0x1ea743d 0x1ea744d ...
+gT,2,2,21,0x1abbf2c 0x1ea73f9 0x1ea73fd 0x1eb1e59 ...
+ctrlPosition,2,2,1,0x1af33d8
+ctrlTextHeight,2,2,1,0x1af3250
+uiSleep,2,1,2,0x1adfd88 0x1aeb188
+createDialog,2,2,1,0x1af2c98
+sT,2,1,4,0x1b54000 0x1ea746d 0x1ea7471 0x1eb1f8d
+screenToWorld,2,2,1,0x1aee2a0
+vectorCos,2,2,1,0x1b262f0
+Entity,2,1,2,0x1adf80c 0x1bb8f84
+price,2,1,1,0x1b246bc
+bipod,2,1,1,0x1c862bc
+clientOwner,2,2,1,0x1b634f8
+showToPlayer,2,1,1,0x1c8ba68
+read,2,2,1,0x1abe788
+visionMode,2,1,1,0x1ae0210
+maximumLoad,2,1,1,0x1d00fb0
+itemCargo,2,2,2,0x1aef700 0x1b6c688
+backpackContainer,2,2,1,0x1aef7c8
+weaponsItems,2,2,1,0x1b69dc0
+SmokeShell,2,2,1,0x1bbdc28
+Medikit,2,2,1,0x1b5f798
+Added,2,2,1,0x1ad8d24
+requested,2,2,1,0x1d4fe78
+copy,2,2,1,0x1ce3c50
+CIV,2,1,3,0x1bcb434 0x1bfd9d4 0x1cbe4e8
+lifeState,2,2,1,0x1aedd30
+times,2,1,1,0x1ce3da4
+posASL,2,1,1,0x1ae272c
+Put,2,2,2,0x1b4b93c 0x1b5a6ec
+HitPart,2,2,1,0x1c5dfc8
+killer,2,1,1,0x1bb6ed4
+Ended,2,2,1,0x1c5e6fc
+anything,2,1,1,0x1ab6970
+VE,2,2,4,0x1ea4655 0x1ea4659 0x1ead8f9 0x1edcbc8
+LL,2,2,10,0x1a908a4 0x1b60e70 0x1b60e74 0x1eafec5 ...
+CONFIRM,2,2,1,0x1cc0bc0
+toUpper,2,2,1,0x1ab69d0
+currentMagazine,2,2,1,0x1aed2b8
+Terminate,2,2,2,0x1aea4f8 0x1b5dee0
+camDestroy,2,2,1,0x1ae7770
+ppEffectCreate,2,1,1,0x1ba2428
+ppEffectAdjust,2,1,1,0x1ba25e8
+ppEffectCommit,2,1,1,0x1ba2698
+camCreate,2,2,1,0x1b0ff58
+camCommit,2,2,1,0x1b104a0
+Message,2,1,2,0x1ad4530 0x1bc7230
+STOPPED,2,1,2,0x1ae5e28 0x1cc5d70
+transmit,2,1,1,0x1cc42c0
+Multiplayer,2,2,1,0x1b371a8
+PAUSE,2,1,1,0x1d4cb2c
+Ss,2,1,15,0x1b60e78 0x1b60e7c 0x1b60e80 0x1f44f7d ...
+turning,2,2,1,0x1c1b9c0
+Health,2,2,2,0x1b2e294 0x1b3652c
+Make,2,2,1,0x1d732b4
+force,2,2,1,0x1bb6fa8
+ALWAYS,2,2,1,0x1bcb25c
+Intel,2,1,1,0x1b371a0
+alert,2,2,1,0x1b60b24
+MI,2,1,10,0x1ea5ccd 0x1ea5d49 0x1ea5d4d 0x1eaed8d ...
+DoY,2,1,1,0x1ea935c
+marked,2,1,1,0x1a9c088
+cameraView,2,1,1,0x1b67d58
+Mark,2,1,2,0x1b7625c 0x1c67098
+visibleMap,2,2,1,0x1b67cf8
+colorRed,2,2,1,0x1b97008
+dayTime,2,2,2,0x1ad68e0 0x1b65a58
+HH,2,2,12,0x1ea5711 0x1ea5715 0x1eae85d 0x1eae861 ...
+May,2,2,1,0x1d4c6d4
+Supply,2,1,2,0x1b033d4 0x1c65994
+SENT,2,2,1,0x1ce4384
+Carrying,2,2,1,0x1b488a0
+HMD,2,1,2,0x1aef99c 0x1b5f780
+noise,2,1,1,0x1c83258
+West,2,2,3,0x1ae1e00 0x1af0b54 0x1bcb424
+East,2,2,4,0x1ae1df8 0x1b66260 0x1bcb41c 0x1d4c4b0
+DISMISS,2,1,1,0x1bcb138
+FORM,2,2,1,0x1ae19e4
+Die,2,2,1,0x1b3e520
+knowsAbout,2,1,1,0x1b09a88
+deleteMarker,2,1,1,0x1ae89b0
+Direction,2,2,3,0x1ad3d38 0x1ae2b38 0x1cf30f0
+Contact,2,1,2,0x1b762b0 0x1cc0b78
+colorYellow,2,2,1,0x1b96ff8
+arrayIntersect,2,1,1,0x1ab7398
+markerText,2,1,1,0x1ae3458
+Location,2,1,3,0x1bcbf48 0x1bcbf68 0x1bcc1f8
+objective,2,1,1,0x1b0d7b8
+Limit,2,1,2,0x1b6ed94 0x1d5578c
+FOLLOW,2,2,2,0x1bcb148 0x1cbd87c
+flag,2,1,1,0x1ad6c08
+SUPPRESS,2,1,2,0x1cc0cd8 0x1cc4a88
+Actions,2,2,2,0x1b050f8 0x1b33cd0
+backspace,2,2,1,0x1b60b30
+Combo,2,1,2,0x1adf8f0 0x1b027f4
+Highlight,2,2,2,0x1aa0148 0x1d77da8
+Timeout,2,1,4,0x1ad3e90 0x1b365e8 0x1bc6f30 0x1be7fb0
+E6,2,2,5,0x1ea0fe9 0x1f2a88d 0x1f2a89d 0x1f2a8d9 ...
+FPS,2,1,2,0x1ac1790 0x1d3f51c
+YELLOW,2,2,1,0x1cbdbcc
+Selected,2,1,2,0x1b2f1e0 0x1cc7000
+remove,2,2,1,0x1bb6fa0
+HelicopterExploSmall,2,1,1,0x1bc0560
+setAnimSpeedCoef,2,1,1,0x1b26b78
+invisible,2,2,1,0x1c349b0
+setAmmo,2,1,1,0x1b08738
+Recoil,2,1,2,0x1b44d70 0x1c8b9bc
+setUnitRecoilCoefficient,2,1,1,0x1b1b210
+setCustomAimCoef,2,1,1,0x1b26d70
+setWeaponReloadingTime,2,2,1,0x1b1af68
+Dead,2,2,3,0x1b487b0 0x1c6d4a8 0x1cc5dc0
+enableStamina,2,1,1,0x1b26bd0
+enableCamShake,2,1,1,0x1af0628
+setMarkerDirLocal,2,2,1,0x1b12af8
+Fixed,2,2,2,0x1b5debc 0x1bfd968
+FORWARD,2,1,2,0x1bfd7e8 0x1c543f8
+velocityModelSpace,2,1,1,0x1ae2c30
+surfaceNormal,2,2,1,0x1aeae10
+setVectorUp,2,2,1,0x1b161d0
+setMaxLoad,2,1,1,0x1b29cc0
+E7,2,1,1,0x1ea1485
+fullCrew,2,2,1,0x1afd320
+customWaypointPosition,2,1,1,0x1b641e0
+Undo,2,1,1,0x1b35050
+worldSize,2,1,1,0x1b66cf8
+attachTo,2,1,2,0x1b1b610 0x1c5e030
+detach,2,1,1,0x1aedcf4
+vectorDir,2,1,1,0x1aeb298
+MouseMoving,2,1,1,0x1cd67c0
+DX,2,1,10,0x1f4c8e5 0x1f4c955 0x1f4ca8d 0x1f4ca9d ...
+DY,2,1,18,0x1ea9201 0x1ea9205 0x1f0cf61 0x1f0cfbd ...
+landingSpeed,2,1,1,0x1bd1c88
+vectorDotProduct,2,2,1,0x1b26290
+atan2,2,1,1,0x1ab6e88
+val,2,1,1,0x1a93828
+bank,2,1,1,0x1b10398
+flyInHeight,2,2,1,0x1b07940
+LOITER,2,2,2,0x1bcb140 0x1cbd874
+setWaypointLoiterType,2,2,1,0x1b25b20
+CIRCLE_L,2,2,1,0x1bcb180
+setWaypointLoiterRadius,2,2,1,0x1b25aa0
+UavTerminal,2,1,1,0x1b5f7a8
+connectTerminalToUAV,2,1,1,0x1b25c48
+release,2,1,1,0x1b70fe8
+CleanUp,2,1,1,0x1cc5710
+wrecks,2,1,1,0x1ba0294
+allUnits,2,2,1,0x1b67070
+allMines,2,1,1,0x1b636a8
+Lights,2,1,3,0x1bcd6c4 0x1c54a84 0x1cc5ec8
+setCombatMode,2,1,1,0x1b0b958
+Waypoints,2,1,2,0x1adf530 0x1b37ec0
+deleteWaypoint,2,1,1,0x1ae8d60
+selectRandom,2,2,1,0x1ab5320
+T0,2,1,36,0x1f20ce1 0x1f23dcd 0x1f24f61 0x1f24f65 ...
+addWeaponWithAttachmentsCargoGlobal,2,1,1,0x1b08b00
+addMagazineAmmoCargo,2,1,1,0x1b0f770
+addBackpackCargoGlobal,2,1,1,0x1b0f830
+Hint,2,1,2,0x1ae6f04 0x1b98028
+Op,2,1,6,0x1eb0f09 0x1eb0f25 0x1eb0f29 0x1eb0f2d ...
+lightnings,2,1,1,0x1b66a28
+nearestTerrainObjects,2,1,1,0x1aebcd8
+BUSH,2,1,3,0x1ae0b34 0x1c68b08 0x1cec52c
+FENCE,2,1,1,0x1ae0c14
+hasInterface,1,1,1,0x1b65828
+compile,1,1,1,0x1ab6660
+Draw3D,1,1,1,0x1c5e704
+Reloaded,1,1,1,0x1c5de88
+Presence,1,1,2,0x1b2df38 0x1b365c0
+ctrlSetFade,1,1,1,0x1b1dab8
+allUsers,1,1,2,0x1a93058 0x1b64a68
+uiNamespace,1,1,2,0x1a93080 0x1b67ad8
+displayNull,1,1,2,0x1b68dc0 0x1b6bac0
+ctrlSetFocus,1,1,1,0x1af39e0
+ctrlText,1,1,1,0x1af31d8
+closeDialog,1,1,1,0x1af2d48
+COLOR,1,1,3,0x1a9c1d4 0x1b43a54 0x1c8140c
+ctrlSetTextColor,1,1,1,0x1b1dc68
+DIM,1,1,1,0x1ab3144
+systemChat,1,1,1,0x1af1b48
+High,1,1,1,0x1c741f8
+zoom,1,1,1,0x1b4c1a0
+UnderBarrel,1,1,2,0x1b5f728 0x1b6c5f8
+Detector,1,1,2,0x1aa4e58 0x1bb8fa0
+isNumber,1,1,1,0x1af1f30
+autoFire,1,1,1,0x1c8b9d8
+dispersion,1,1,1,0x1c8b9b0
+WeaponSlotsInfo,1,1,2,0x1d00e70 0x1d01f08
+muzzles,1,1,1,0x1c8c8d8
+OpticsModes,1,1,1,0x1c8bcd8
+opticsZoomMin,1,1,1,0x1c8bf00
+muzzleSlot,1,1,1,0x1aa1d10
+AmmoCoef,1,1,1,0x1d00e18
+audibleFire,1,1,1,0x1c8a608
+Pointer,1,1,1,0x1cffea8
+Flashlight,1,1,3,0x1b5f718 0x1b6c5e8 0x1c8c020
+underBarrelSlot,1,1,1,0x1aa1d40
+airLock,1,1,1,0x1c8aa78
+Armor,1,1,2,0x1b6c740 0x1c30a08
+HitpointsProtectionInfo,1,1,1,0x1b6c728
+containerClass,1,1,1,0x1d00100
+assembleInfo,1,1,1,0x1c631b0
+assembleTo,1,1,1,0x1bc1dd8
+thermalMode,1,1,1,0x1c8c040
+Laserdesignator,1,1,1,0x1bbdfd8
+Vector,1,1,3,0x1adfa94 0x1adfab8 0x1b26184
+magazinesAmmoFull,1,1,1,0x1b6a1b0
+weaponCargo,1,1,2,0x1aef630 0x1b6c668
+uniformContainer,1,1,1,0x1aef810
+vestContainer,1,1,1,0x1aef858
+removeWeapon,1,1,1,0x1b08cd8
+Binocular,1,1,2,0x1aef968 0x1b3ec10
+forceAddUniform,1,1,1,0x1b0eb18
+addVest,1,1,1,0x1b0e950
+removeBackpackGlobal,1,1,1,0x1ae6878
+addBackpackGlobal,1,1,1,0x1b09688
+clearAllItemsFromBackpack,1,1,1,0x1ae63f8
+addHeadgear,1,1,1,0x1b0ec08
+addPrimaryWeaponItem,1,1,1,0x1b0ef70
+addSecondaryWeaponItem,1,1,1,0x1b0eff8
+addHandgunItem,1,1,1,0x1b0f088
+canAdd,1,1,1,0x1b0e780
+addMagazine,1,1,1,0x1b08e90
+addItem,1,1,1,0x1b0e4c0
+shotGrenade,1,1,1,0x1c86408
+Toolkit,1,1,1,0x1b5f7a0
+MineDetector,1,1,1,0x1b5f788
+SmokeShellGreen,1,1,1,0x1bbdff8
+SmokeShellRed,1,1,1,0x1bbdf40
+SmokeShellBlue,1,1,1,0x1bbde70
+permanent,1,1,1,0x1c19a98
+include,1,1,1,0x1abb540
+Log,1,1,2,0x1a91424 0x1bff4d8
+missionType,1,1,1,0x1b9ae10
+WILL,1,1,1,0x1d4f834
+Answer,1,1,2,0x1b549c4 0x1bbe8c8
+Names,1,1,2,0x1bb6e0c 0x1cee53c
+findEmptyPosition,1,1,1,0x1b19d70
+B_Soldier_F,1,1,1,0x1bc1c28
+level,1,1,1,0x1a92d8c
+Skill,1,1,2,0x1b1570c 0x1b365b4
+missionName,1,1,1,0x1adf410
+worldName,1,1,1,0x1b66ce8
+Report,1,1,1,0x1cc41e0
+Throw,1,1,2,0x1ab65c4 0x1b4b934
+EntityKilled,1,1,1,0x1c5e740
+MPEnded,1,1,1,0x1c5e860
+Dammaged,1,1,1,0x1c5df40
+RECORD,1,1,2,0x1bffe58 0x1d4cb68
+TRACK,1,1,3,0x1ae0c7c 0x1b139e8 0x1ccc4b0
+cheated,1,1,1,0x1b73980
+Feedback,1,1,1,0x1b70920
+short,1,1,1,0x1abe254
+currentWeapon,1,1,1,0x1aed158
+airFriction,1,1,1,0x1c2d1e0
+currentZeroing,1,1,1,0x1af0290
+cm,1,1,1,0x1eb0371
+zeroing,1,1,1,0x1c8c688
+wind,1,1,1,0x1ad68d0
+rough,1,1,1,0x1c8408c
+HIDE,1,1,2,0x1ae0c24 0x1b6aed4
+showHUD,1,1,2,0x1aefd60 0x1b36c28
+ColorCorrections,1,1,1,0x1c693d0
+FilmGrain,1,1,2,0x1b5deb0 0x1d0d0a0
+Bottom,1,1,3,0x1b48354 0x1b95854 0x1bcb238
+modelToWorld,1,1,1,0x1b16530
+camSetPos,1,1,1,0x1b0fff0
+camSetTarget,1,1,1,0x1b10518
+splitString,1,1,1,0x1ab7670
+Number,1,1,3,0x1ab2900 0x1b069e4 0x1d00dc0
+ceil,1,1,1,0x1ab5780
+diag_log,1,1,1,0x1ab6980
+TALK,1,1,2,0x1bcb108 0x1c67d44
+Voice,1,1,2,0x1b367a8 0x1bcba4c
+sR,1,1,5,0x1ea692d 0x1f65531 0x1f65535 0x1f65541 ...
+radioVolume,1,1,1,0x1b66598
+ogg,1,1,1,0x1abab80
+files,1,1,1,0x1c8401c
+progress,1,1,1,0x1aeee18
+systemTimeUTC,1,1,1,0x1b64638
+UNLOAD,1,1,2,0x1bcb07c 0x1cd675c
+Good,1,1,1,0x1cc7d60
+single,1,1,1,0x1ccf978
+vectorDistance,1,1,1,0x1b26348
+checkVisibility,1,1,1,0x1b15b28
+long,1,1,1,0x1abe260
+Scripts,1,1,1,0x1b7b990
+defaultAction,1,1,2,0x1b89df8 0x1b958e0
+cameraOn,1,1,1,0x1b66678
+dialog,1,1,1,0x1b6b09c
+accTime,1,1,1,0x1b65c58
+EXACT,1,1,1,0x1cc5cc8
+backpacks,1,1,1,0x1b037e8
+addBackpack,1,1,1,0x1b09620
+eight,1,1,1,0x1b60cd8
+Thermal,1,1,1,0x1b5de90
+CYCLE,1,1,2,0x1bcb06c 0x1ce2c18
+NVGoggles,1,1,1,0x1bbdba8
+Blur,1,1,2,0x1c8d3c8 0x1d07a44
+grpNull,1,1,2,0x1b65960 0x1b6baa8
+DIRECT,1,1,3,0x1b702b4 0x1c865b0 0x1cc5728
+GunFire,1,1,1,0x1d01cb8
+forgetTarget,1,1,1,0x1b11df8
+getAttackTarget,1,1,1,0x1b014c8
+assignedTarget,1,1,1,0x1aec400
+createMarker,1,1,2,0x1ae8838 0x1b34e90
+setMarkerType,1,1,1,0x1b07ce8
+setMarkerColor,1,1,1,0x1b080d0
+setMarkerText,1,1,1,0x1b124f0
+NE,1,1,9,0x1bfe4b8 0x1ea4629 0x1ea462d 0x1ead8c1 ...
+SE,1,1,5,0x1bfe4bc 0x1ead8cd 0x1ead8d5 0x1ead8d9 ...
+SW,1,1,11,0x1bfe4c0 0x1d10527 0x1ea86a1 0x1eb2af5 ...
+NW,1,1,5,0x1bfe4c4 0x1db42a5 0x1ea85a5 0x1ea8685 ...
+Ping,1,1,1,0x1ba50c4
+setUnconscious,1,1,1,0x1b18f20
+Replaced,1,1,1,0x1d4bef8
+two,1,1,1,0x1b60cb0
+Flags,1,1,2,0x1b308d0 0x1d558b4
+Road,1,1,3,0x1a90458 0x1ad69f8 0x1ae0c38
+COVER,1,1,2,0x1b4c2e0 0x1cc5ea0
+isOnRoad,1,1,1,0x1aee778
+nearRoads,1,1,1,0x1b183c0
+Original,1,1,1,0x1abc1a8
+response,1,1,1,0x1bbeb68
+Unconscious,1,1,3,0x1b3e528 0x1bc3e40 0x1cc5df8
+CfgGlasses,1,1,1,0x1b89060
+Removed,1,1,1,0x1ad8d30
+keyName,1,1,1,0x1ae8e60
+toggles,1,1,1,0x1b30030
+Addon,1,1,2,0x1bc6e74 0x1ccf6ac
+openCuratorInterface,1,1,1,0x1b2ca28
+viewDistance,1,1,1,0x1b37dc8
+setViewDistance,1,1,1,0x1ae7448
+Object,1,1,3,0x1a941a8 0x1aa48b4 0x1adfa50
+getObjectViewDistance,1,1,1,0x1b67e18
+setObjectViewDistance,1,1,1,0x1ae75b0
+diag_fps,1,1,1,0x1b67360
+Orange,1,1,1,0x1b7628c
+Basic,1,1,1,0x1c69154
+address,1,1,1,0x1ce4128
+Background,1,1,2,0x1b95890 0x1c84480
+bright,1,1,1,0x1cfbba0
+height,1,1,1,0x1b1a2b4
+offset,1,1,1,0x1b304cc
+five,1,1,1,0x1b60cc4
+States,1,1,2,0x1b33fa8 0x1b3dc5c
+inc,1,1,1,0x1ababa4
+Sh_120mm_APFSDS,1,1,1,0x1c68ac0
+G_40mm_HE,1,1,1,0x1bbe1f8
+getCameraViewDirection,1,1,1,0x1ae2ad0
+MoveForward,1,1,1,0x1c74668
+MoveBack,1,1,1,0x1c74678
+TurnRight,1,1,1,0x1c74698
+TurnLeft,1,1,1,0x1c74688
+Turbo,1,1,1,0x1c75184
+animation,1,1,1,0x1b258a0
+multiplier,1,1,1,0x1abf5d8
+getAnimSpeedCoef,1,1,1,0x1afec60
+addMagazines,1,1,1,0x1b09018
+currentMuzzle,1,1,1,0x1af03c8
+animated,1,1,1,0x1bd7410
+unitRecoilCoefficient,1,1,1,0x1af08a8
+getCustomAimCoef,1,1,1,0x1afeef0
+Explode,1,1,2,0x1ad47c8 0x1c86548
+Explosion,1,1,2,0x1ad6af8 0x1c3e360
+explosionType,1,1,1,0x1c8a898
+Large,1,1,2,0x1b62fe4 0x1b9199c
+HelicopterExploBig,1,1,1,0x1bc0548
+GrenadeHand,1,1,1,0x1bc0588
+shotBullet,1,1,1,0x1c86440
+shotSpread,1,1,1,0x1c86450
+Infantry,1,1,2,0x1cecae0 0x1cecb50
+typicalSpeed,1,1,1,0x1c8a510
+future,1,1,1,0x1b53fc8
+block,1,1,1,0x1ab8824
+Animations,1,1,2,0x1bbed08 0x1c34878
+Fatigue,1,1,3,0x1b44c90 0x1b4ff38 0x1cc0d28
+isStaminaEnabled,1,1,1,0x1afed88
+setFatigue,1,1,1,0x1b1c030
+Hidden,1,1,3,0x1b1ab20 0x1cccbf4 0x1ce436c
+suicide,1,1,1,0x1b73b40
+CMLauncher,1,1,1,0x1c86268
+weaponsTurret,1,1,1,0x1b1a660
+allTurrets,1,1,1,0x1afd460
+CarForward,1,1,1,0x1c75640
+CarFastForward,1,1,1,0x1c75658
+isEngineOn,1,1,1,0x1ae8368
+IncomingMissile,1,1,2,0x1bcd6e8 0x1c5df30
+setMissileTarget,1,1,1,0x1b28330
+getSensorThreats,1,1,1,0x1b01f30
+getAllHitPointsDamage,1,1,1,0x1ae2de0
+Inventory,1,1,1,0x1b2e390
+nearestLocations,1,1,1,0x1bcc448
+locationPosition,1,1,1,0x1bcc540
+resize,1,1,1,0x1ab7aec
+modelToWorldVisual,1,1,1,0x1b16670
+Clock,1,1,1,0x1c8e81c
+DAy,1,1,2,0x1b37e08 0x1eb3464
+DATE,1,1,3,0x1ad470c 0x1bfed20 0x1d774a4
+setDate,1,1,1,0x1ae85d0
+Fast,1,1,2,0x1b3dd50 0x1bcb19c
+setTimeMultiplier,1,1,1,0x1afce30
+priority,1,1,1,0x1ad3e80
+Scale,1,1,2,0x1b1d8c8 0x1cf8074
+cannon,1,1,1,0x1ba1fd0
+north,1,1,1,0x1c5a004
+south,1,1,1,0x1c5a02c
+aR,1,1,8,0x1ab8cf8 0x1ea6901 0x1f464f9 0x1f464fd ...
+Config,1,1,3,0x1ad9028 0x1adfe4c 0x1adfe68
+textureSources,1,1,1,0x1b2e278
+setObjectTextureGlobal,1,1,1,0x1b6abc0
+USER,1,1,3,0x1ad3f8c 0x1ad6ab4 0x1c676bc
+AnimationSources,1,1,1,0x1add500
+animationSourcePhase,1,1,1,0x1b26fb0
+animateSource,1,1,1,0x1b26f20
+attachedTo,1,1,2,0x1afc7d0 0x1b30428
+VTol,1,1,2,0x1bd1ad8 0x1c54ad0
+Wheels,1,1,1,0x1c58acc
+vectorUp,1,1,1,0x1aeb1d8
+getConnectedUAV,1,1,1,0x1afc1f0
+UAVControl,1,1,1,0x1afc488
+currentPilot,1,1,1,0x1b01058
+asin,1,1,1,0x1ab5524
+boundingBoxReal,1,1,1,0x1afb7a8
+camSetFov,1,1,1,0x1b10140
+displayRemoveEventHandler,1,1,1,0x1b1c898
+isTouchingGround,1,1,1,0x1af0910
+LookAround,1,1,1,0x1c74af0
+exp,1,1,1,0x1ab56bc
+vectorDirVisual,1,1,1,0x1aeb308
+style,1,1,1,0x1a9c878
+Landing,1,1,1,0x1c5dfa0
+sensitivity,1,1,1,0x1b92ac0
+Lower,1,1,3,0x1aa5314 0x1b61bb4 0x1d55850
+stall,1,1,1,0x1bcd6e0
+itemGPS,1,1,2,0x1b6c918 0x1bbdc38
+SwitchToUAVGunner,1,1,1,0x1c67b90
+released,1,1,1,0x1b3e640
+Heli,1,1,2,0x1b2b2d8 0x1b76264
+Checked,1,1,2,0x1cd85b8 0x1ce2cd0
+shotcm,1,1,1,0x1c86518
+SmokeLauncher,1,1,1,0x1bbe480
+removeMagazinesTurret,1,1,1,0x1b095b8
+magazinesAllTurrets,1,1,1,0x1b6a038
+allDead,1,1,1,0x1b67138
+setMarkerSizeLocal,1,1,1,0x1b07f98
+colorCiv,1,1,1,0x1ad44e0
+getModelInfo,1,1,1,0x1ae30a8
+Refuel,1,1,3,0x1c67214 0x1cbe1f4 0x1cc4af4
+Rearm,1,1,3,0x1c6721c 0x1cbe1ec 0x1cc4afc
+copyToClipboard,1,1,2,0x1a930c8 0x1aed390
+joinSilent,1,1,1,0x1b17f28
+setBehaviour,1,1,1,0x1b0b838
+SAD,1,1,1,0x1bcb050
+reveal,1,1,1,0x1b11d74
+deleteGroup,1,1,1,0x1ae8730
+shotIlluminating,1,1,1,0x1c86460
+B_Plane_CAS_01_dynamicLoadout_F,1,1,1,0x1ae19a0
+disableAI,1,1,1,0x1b0c300
+Gatling_30mm_HE_Plane_CAS_01_F,1,1,1,0x1bc06c8
+Rocket_04_HE_F,1,1,1,0x1bc1108
+lineIntersectsSurfaces,1,1,1,0x1af1160
+GEOM,1,1,1,0x1ae12e0
+weaponsItemsCargo,1,1,1,0x1b69ee8
+magazinesAmmoCargo,1,1,1,0x1b6a178
+backpackCargo,1,1,1,0x1aef5c8
+magazinesAmmo,1,1,1,0x1b6a0d0
+everyContainer,1,1,1,0x1ae3b00
+setOvercast,1,1,1,0x1b0da28
+setRain,1,1,1,0x1b024a8
+setFog,1,1,1,0x1b0dbd4
+setLightnings,1,1,1,0x1b253c8
+forceWeatherChange,1,1,1,0x1b686d0
+sideLogic,1,1,1,0x1b662c8
+addOns,1,1,2,0x1a8f740 0x1bcbe60
+Owner,1,1,2,0x1aee130 0x1bffcf8
+unassignCurator,1,1,1,0x1afa730
+assignCurator,1,1,1,0x1b247f0
+addCuratorAddons,1,1,1,0x1b24868
+activatedAddons,1,1,1,0x1b67d30
+addCuratorEditableObjects,1,1,1,0x1b242b0
+addForce,1,1,1,0x1b28240
+particleSource,1,1,2,0x1b15ca0 0x1c34138
+setParticleParams,1,1,1,0x1b15cb0
+particleEffects,1,1,1,0x1c3e910
+Billboard,1,1,1,0x1c34b38
+setDropInterval,1,1,1,0x1b15fe8
+addCamShake,1,1,1,0x1af04c8
+HOUSE,1,1,3,0x1a9028c 0x1ae0b4c 0x1c82cb8
+CHURCH,1,1,3,0x1ad6a34 0x1ae0b88 0x1bfcf50
+CHAPEL,1,1,2,0x1ae0b90 0x1cec5bc
+FUELSTATION,1,1,2,0x1ae0bf8 0x1cec5c8
+HOSPITAL,1,1,2,0x1ae0c08 0x1cec5d8
+LIGHTHOUSE,1,1,2,0x1ae0be0 0x1cec580
+TRANSMITTER,1,1,2,0x1ae0c48 0x1cec5a0
+WALL,1,1,3,0x1ad6ad8 0x1ae0c1c 0x1c12978
+power,1,1,1,0x1c2d5c0
+Lines,1,1,1,0x1c830ec
+HitEngine,1,1,1,0x1bef930
+setHitPointDamage,1,1,1,0x1b19948
+setPilotLight,1,1,1,0x1b075d0
+unitIsUAV,1,1,1,0x1afae08
+switchLight,1,1,1,0x1b06828
+Disabled,1,1,3,0x1a8f840 0x1b70658 0x1cbdb60
+thingx,1,1,1,0x1ad6a08
+setPos,1,1,1,0x1b0701c
+Car,1,1,2,0x1ae1920 0x1c8d9d4
+configSourceMod,1,1,1,0x1afd938
+modParams,1,1,1,0x1aff600
+CfgFactionClasses,1,1,1,0x1aa4c20
+scope,1,1,1,0x1aa4c04

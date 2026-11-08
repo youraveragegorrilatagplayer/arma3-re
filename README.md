@@ -23,6 +23,14 @@ Steam DRM, and no Bohemia binaries or decompiled engine code are committed.
 3. Analyze: `powershell -File scripts/analyze_build.ps1 -Build <build>`
    (1-2 hours; done when the log shows `REPORT: Save succeeded`).
 4. Rescan signatures against the new build and fix the ones that broke.
+5. Regenerate the SQF command table (handler RVA for every command):
+   `powershell -File scripts/run_ghidra_script.ps1 -Build <build> -Script CommandTable.java <abs path>\notes\sqf-commands-<version>.csv`
+   then name the handlers in the project (Ghidra GUI closed):
+   `powershell -File scripts/run_ghidra_script.ps1 -Build <build> -Script ApplyCommandNames.java -Write <abs path>\notes\sqf-commands-<version>.csv`
+
+Other Ghidra scripts (`scripts/ghidra/`, run the same way): `XrefDump.java <rva>...`
+(references to an address) and `Peek.java d:<rva> q:<rva> i:<rva> w:<rva> s:<rva>`
+(decompile / data / preceding instructions / writes / refs from small functions).
 
 ## Addressing scheme
 

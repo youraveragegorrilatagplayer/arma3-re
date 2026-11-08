@@ -1,6 +1,7 @@
 # Never commit Bohemia's binaries or anything derived from them wholesale.
 builds/
 ghidra-project/
+ghidra-project-backup*/
 *.gpr
 *.rep/
 *.exe
