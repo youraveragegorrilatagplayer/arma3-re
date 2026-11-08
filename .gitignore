@@ -1,0 +1,21 @@
+# Never commit Bohemia's binaries or anything derived from them wholesale.
+builds/
+ghidra-project/
+*.gpr
+*.rep/
+*.exe
+*.dll
+*.pdb
+
+# Decompiler / disassembler output dumps (keep notes, not engine code)
+decompiled/
+exports/
+*.c.dump
+
+# Logs and local junk
+logs/
+*.log
+__pycache__/
+*.pyc
+.vs/
+.vscode/
