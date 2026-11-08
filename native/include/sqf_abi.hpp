@@ -30,7 +30,9 @@ namespace rva {
     constexpr uintptr_t n_isMultiplayer = 0x8905d0;
     constexpr uintptr_t n_diag_tickTime = 0x887f00;
     constexpr uintptr_t n_player        = 0x892060;
+    constexpr uintptr_t n_time          = 0x888070;
     constexpr uintptr_t u_systemChat    = 0x197600;
+    constexpr uintptr_t u_toUpper       = 0x2e4a60;
 }
 
 inline uintptr_t ModuleBase() {
