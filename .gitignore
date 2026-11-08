@@ -7,6 +7,8 @@ ghidra-project-backup*/
 *.exe
 *.dll
 *.pdb
+native/build/
+*.obj
 
 # Decompiler / disassembler output dumps (keep notes, not engine code)
 decompiled/

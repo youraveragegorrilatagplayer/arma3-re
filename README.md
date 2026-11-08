@@ -12,6 +12,7 @@ Steam DRM, and no Bohemia binaries or decompiled engine code are committed.
 |---|---|---|
 | `scripts/` | yes | Triage, Ghidra and signature tooling |
 | `notes/` | yes | Findings per build and per engine system |
+| `native/` | yes | C++ for the native Hamon port (singleplayer only, see `notes/native-port.md`) |
 | `builds/<date>_v<version>/` | **no** | Copies of `arma3_x64.exe` / `arma3server_x64.exe` + `build-info.txt` |
 | `ghidra-project/` | **no** | Ghidra project, one folder per build (`Arma3/<build>`) |
 | `logs/` | **no** | Ghidra headless logs |

@@ -1,0 +1,149 @@
+// SQF command ABI for arma3_x64.exe 2.22.154089 (2026-10-03).
+// Evidence and decompile references: notes/sqf-abi.md. Handler RVAs: notes/sqf-commands-2.22.154089.csv.
+//
+// Every SQF command handler has one of three signatures (MSVC x64):
+//   nular   GameValue* h(GameValue* ret, GameState* gs)
+//   unary   GameValue* h(GameValue* ret, GameState* gs, const GameValue* right)
+//   binary  GameValue* h(GameValue* ret, GameState* gs, const GameValue* left, const GameValue* right)
+// The handler writes `ret` (vtable + data) without releasing what was there, so always pass
+// an empty GameValue. Call handlers only from the engine's simulation thread.
+#pragma once
+
+#include <cstdint>
+#include <intrin.h>
+#include <windows.h>
+
+namespace sqf {
+
+namespace rva {
+    // Globals
+    constexpr uintptr_t GameState       = 0x208c080;  // static GameState object (pass its address as gs)
+    constexpr uintptr_t GWorldPtr       = 0x22116a8;  // World* global
+    constexpr uintptr_t AllocatorPtr    = 0x20880c8;  // global allocator object*: vtbl[1] alloc(size), vtbl[3] free(ptr)
+    constexpr uintptr_t GameValueVtbl   = 0x1a901d8;  // GameValue::vftable
+    // Value constructors
+    constexpr uintptr_t MakeScalar      = 0x2c0500;   // GameValue* (GameValue* out, float)
+    constexpr uintptr_t MakeBool        = 0x2c0780;   // GameValue* (GameValue* out, bool)
+    constexpr uintptr_t MakeString      = 0x2c0470;   // GameValue* (GameValue* out, RStringBuf** str)
+    constexpr uintptr_t RStringFromCStr = 0x127440;   // RStringBuf* (const char*), refcount starts at 0
+    // A few handlers (full list in the CSV)
+    constexpr uintptr_t n_isMultiplayer = 0x8905d0;
+    constexpr uintptr_t n_diag_tickTime = 0x887f00;
+    constexpr uintptr_t n_player        = 0x892060;
+    constexpr uintptr_t u_systemChat    = 0x197600;
+}
+
+inline uintptr_t ModuleBase() {
+    static const uintptr_t b = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    return b;
+}
+template <class T> inline T At(uintptr_t r) { return reinterpret_cast<T>(ModuleBase() + r); }
+
+struct GameState;   // opaque
+struct World;       // opaque
+struct GameType;    // opaque (see notes: type info / GameType globals)
+
+// Engine allocator used for RString buffers.
+struct Allocator {
+    void** vtbl;
+    void* Alloc(size_t n) { return reinterpret_cast<void* (*)(Allocator*, size_t)>(vtbl[1])(this, n); }
+    void  Free(void* p)   { reinterpret_cast<void (*)(Allocator*, void*)>(vtbl[3])(this, p); }
+    static Allocator* Get() { return *At<Allocator**>(rva::AllocatorPtr); }
+};
+
+// Refcounted string buffer behind RString: { int32 ref; pad; uint64 size incl. NUL; char[] }.
+struct RStringBuf {
+    volatile long ref;
+    int32_t       pad;
+    uint64_t      size;
+    char          text[1];
+    void AddRef()  { _InterlockedIncrement(&ref); }
+    void Release() { if (_InterlockedDecrement(&ref) == 0) Allocator::Get()->Free(this); }
+};
+
+// Base of every value payload (BaseRefCount<1> + IDebugValue). Payload starts at +0x18.
+struct GameData {
+    void**        vtbl;       // +0x00
+    volatile long ref;        // +0x08
+    int32_t       pad;
+    void**        debugVtbl;  // +0x10 IDebugValue
+    // vtable slots: [1] release-when-unused, [3] type, [4] bool, [5] number, [6] string
+    void AddRef()  { _InterlockedIncrement(&ref); }
+    void Release() { if (_InterlockedDecrement(&ref) == 0) reinterpret_cast<void (*)(GameData*)>(vtbl[1])(this); }
+    const GameType* Type()  { return reinterpret_cast<const GameType* (*)(GameData*)>(vtbl[3])(this); }
+    bool   Bool()           { return reinterpret_cast<bool (*)(GameData*)>(vtbl[4])(this); }
+    float  Number()         { return reinterpret_cast<float (*)(GameData*)>(vtbl[5])(this); }
+    RStringBuf** String()   { return reinterpret_cast<RStringBuf** (*)(GameData*)>(vtbl[6])(this); }
+};
+static_assert(sizeof(GameData) == 0x18, "payload must start at +0x18");
+
+// 16 bytes: { GameValue::vftable, GameData* }. nil when data == nullptr.
+struct GameValue {
+    void**    vtbl = At<void**>(rva::GameValueVtbl);
+    GameData* data = nullptr;
+
+    GameValue() = default;
+    GameValue(const GameValue& o) : vtbl(o.vtbl), data(o.data) { if (data) data->AddRef(); }
+    GameValue& operator=(const GameValue& o) {
+        if (o.data) o.data->AddRef();
+        if (data) data->Release();
+        data = o.data;
+        return *this;
+    }
+    GameValue(GameValue&& o) noexcept : vtbl(o.vtbl), data(o.data) { o.data = nullptr; }
+    ~GameValue() { if (data) data->Release(); }
+
+    bool  IsNil() const  { return data == nullptr; }
+    bool  AsBool() const { return data && data->Bool(); }
+    float AsNumber() const { return data ? data->Number() : 0.0f; }
+    const char* AsString() const {   // valid while this value lives
+        if (!data) return "";
+        RStringBuf* b = *data->String();
+        return b ? b->text : "";
+    }
+
+    static GameValue Number(float f) {
+        GameValue v; v.data = nullptr;
+        reinterpret_cast<GameValue* (*)(GameValue*, float)>(ModuleBase() + rva::MakeScalar)(&v, f);
+        return v;
+    }
+    static GameValue Bool(bool b) {
+        GameValue v;
+        reinterpret_cast<GameValue* (*)(GameValue*, bool)>(ModuleBase() + rva::MakeBool)(&v, b);
+        return v;
+    }
+    static GameValue String(const char* s) {
+        RStringBuf* b = reinterpret_cast<RStringBuf* (*)(const char*)>(ModuleBase() + rva::RStringFromCStr)(s);
+        if (b) b->AddRef();
+        GameValue v;
+        reinterpret_cast<GameValue* (*)(GameValue*, RStringBuf**)>(ModuleBase() + rva::MakeString)(&v, &b);
+        if (b) b->Release();   // MakeString took its own reference
+        return v;
+    }
+};
+static_assert(sizeof(GameValue) == 0x10, "GameValue is two pointers");
+
+using NularFn  = GameValue* (*)(GameValue* ret, GameState* gs);
+using UnaryFn  = GameValue* (*)(GameValue* ret, GameState* gs, const GameValue* right);
+using BinaryFn = GameValue* (*)(GameValue* ret, GameState* gs, const GameValue* left, const GameValue* right);
+
+inline GameState* State() { return At<GameState*>(rva::GameState); }
+inline World* GWorld() { return *At<World**>(rva::GWorldPtr); }
+
+inline GameValue Call(uintptr_t handlerRva) {
+    GameValue r; At<NularFn>(handlerRva)(&r, State()); return r;
+}
+inline GameValue Call(uintptr_t handlerRva, const GameValue& right) {
+    GameValue r; At<UnaryFn>(handlerRva)(&r, State(), &right); return r;
+}
+inline GameValue Call(uintptr_t handlerRva, const GameValue& left, const GameValue& right) {
+    GameValue r; At<BinaryFn>(handlerRva)(&r, State(), &left, &right); return r;
+}
+
+// Singleplayer gate: false whenever there is no world yet or the session is multiplayer.
+inline bool IsSingleplayer() {
+    if (!GWorld()) return false;
+    return !Call(rva::n_isMultiplayer).AsBool();
+}
+
+}  // namespace sqf
