@@ -17,8 +17,8 @@ features but running them as C++ calls into the engine instead of SQF.
 
 1. ~~Handler ABI~~: done statically, see [`sqf-abi.md`](sqf-abi.md) and
    `native/include/sqf_abi.hpp` (compiles; not yet run in game).
-2. Skeleton DLL: **written, builds, not yet tested in game** (see below). Still to add:
-   ImGui window and a simulation-thread hook if Present turns out to run elsewhere.
+2. Skeleton DLL: **done and verified in game 2026-11-08** (see below). Still to add:
+   an ImGui window. A simulation-thread hook turned out unnecessary (see result).
 3. Port the menu engine (nodes, render, navigation, prompt, notify).
 4. Port tabs one at a time, most-used commands first.
 
@@ -37,8 +37,23 @@ Present runs on the game window's thread; a world exists and `isMultiplayer` is 
 engine calls go through SEH wrappers, so a wrong assumption disables the layer and logs it.
 
 Build: `powershell -File native\build.ps1` (VS 2022 Build Tools; outputs in `native\build\`).
-Checked so far: clean build at `/W4 /WX`; injector reports a missing game; loading the DLL in
-a non-Arma process logs the refusal and unloads.
+The DLL logs to `native\build\hamon.log` (next to itself; the game process has no
+`LOCALAPPDATA` in its environment, so the path must not depend on env vars).
+
+### Verified in game 2026-11-08 (build 2.22.154089, singleplayer, BattlEye off)
+
+First live run succeeded end to end. From the log:
+- Present hook: DXGI vtable slot 8 **is** the game's real swapchain (1920x1080) — the dummy
+  device shares its vtable, no "dummy vtable" problem.
+- **Present runs on the game window's own thread.** Engine handlers are therefore safe to call
+  directly from the Present hook; no separate simulation-thread hook is needed.
+- Invoker works: `toUpper "hamon"` returned `"HAMON"`, `diag_tickTime` and `time` returned
+  correct values. This validates the whole ABI (GameValue construction/refcounting, `Call()`,
+  GameState/World globals, RString buffers).
+- `systemChat` greeting sent with no fault.
+
+Benign note: the loader thread's "no Present calls in 10 s" warning can fire while the mission
+is still loading; the hook fires on the first drawn frame right after. (TODO: quiet this.)
 
 Live test:
 1. Start Arma 3 from the launcher with BattlEye **disabled**, load any singleplayer mission
