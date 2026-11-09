@@ -33,6 +33,16 @@ namespace rva {
     constexpr uintptr_t n_time          = 0x888070;
     constexpr uintptr_t u_systemChat    = 0x197600;
     constexpr uintptr_t u_toUpper       = 0x2e4a60;
+    constexpr uintptr_t u_typeOf        = 0x516800;   // typeOf OBJECT -> STRING
+    constexpr uintptr_t u_alive         = 0x507c40;   // alive OBJECT -> BOOL
+    constexpr uintptr_t u_damage        = 0x50e340;   // damage OBJECT -> SCALAR
+    constexpr uintptr_t b_allowDamage   = 0x508130;   // OBJECT allowDamage BOOL
+    constexpr uintptr_t b_setDamage     = 0x51e9e0;   // OBJECT setDamage SCALAR|ARRAY
+    constexpr uintptr_t b_setCaptive    = 0x51e700;   // OBJECT setCaptive BOOL|SCALAR
+    constexpr uintptr_t b_hideObject    = 0x49e240;   // OBJECT hideObject BOOL
+    constexpr uintptr_t b_setFatigue    = 0x51f1a0;   // OBJECT setFatigue SCALAR
+    constexpr uintptr_t b_enableStamina = 0x877620;   // OBJECT enableStamina BOOL
+    constexpr uintptr_t b_setAnimSpeedCoef = 0x877cb0; // OBJECT setAnimSpeedCoef SCALAR
 }
 
 inline uintptr_t ModuleBase() {

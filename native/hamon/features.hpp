@@ -1,0 +1,24 @@
+// Native versions of Hamon's Self features (fn_tabself.sqf), vanilla commands only.
+// All functions run on the engine thread (from the Present hook) and do nothing unless a
+// singleplayer world is active. Engine calls are SEH-guarded; a fault disables features.
+#pragma once
+
+namespace hamon {
+
+struct FeatureState {
+    bool  immortal  = false;   // Immortality      -> allowDamage false (Hamon: CBA blockDamage)
+    bool  autoHeal  = false;   // Auto Heal        -> setDamage 0 when hurt, checked every second
+    bool  stamina   = false;   // Infinite Stamina -> enableStamina false + setFatigue 0
+    bool  captive   = false;   // Ignored By Enemies -> setCaptive true (Hamon: CBA setCaptive)
+    bool  invisible = false;   // Invisibility     -> hideObject true (Hamon: CBA setHidden)
+    float superRun  = 1.0f;    // Super Run        -> setAnimSpeedCoef, 1..3
+};
+
+extern FeatureState g_feat;
+
+void FeaturesApply();     // push the current state to the player now (after a menu change)
+void FeaturesTick();      // once a second: re-apply (survives respawn) and auto heal
+bool FeaturesHeal();      // Refill Health
+bool FeaturesSuicide();   // Suicide
+
+}  // namespace hamon

@@ -18,7 +18,9 @@ features but running them as C++ calls into the engine instead of SQF.
 1. ~~Handler ABI~~: done statically, see [`sqf-abi.md`](sqf-abi.md) and
    `native/include/sqf_abi.hpp` (compiles; not yet run in game).
 2. Skeleton DLL: **done and verified in game 2026-11-08** (see below). Still to add:
-   an ImGui window. A simulation-thread hook turned out unnecessary (see result).
+   nothing; a simulation-thread hook turned out unnecessary (see result).
+3. Menu engine: **in progress.** `hamon/overlay.cpp` draws a Stand-style menu (see "Menu" below);
+   the Hamon node tree, prompts and notifications are not ported yet.
 3. Port the menu engine (nodes, render, navigation, prompt, notify).
 4. Port tabs one at a time, most-used commands first.
 
@@ -29,7 +31,8 @@ features but running them as C++ calls into the engine instead of SQF.
 | `include/sqf_abi.hpp` | value types and `sqf::Call` invoker (see `sqf-abi.md`) |
 | `hamon/build_check.hpp` | PE timestamp/size plus the first 16 bytes of every called function must match 2.22.154089 |
 | `hamon/present_hook.cpp` | patches `IDXGISwapChain::Present` (vtable slot 8, shared by all DXGI swapchains) |
-| `hamon/dllmain.cpp` | gates, once-a-second singleplayer check, ABI self-test, `systemChat` greeting, Ctrl+End unload |
+| `hamon/dllmain.cpp` | gates, once-a-second singleplayer check, `systemChat` greeting, Left Ctrl+End unload |
+| `hamon/overlay.cpp` | ImGui (1.91.5, `thirdparty/imgui`) menu drawn in the game's swapchain, Stand look and keys |
 | `injector/inject.cpp` | `LoadLibraryW` into `arma3_x64.exe`; refuses if BattlEye is running or the DLL is loaded |
 
 Gates, in order: host is `arma3_x64.exe`; BEClient not loaded; build check; Present hook;
@@ -62,7 +65,53 @@ Live test:
 3. Expect a system chat line "[Hamon] native layer loaded (singleplayer)...".
 4. Read `%LOCALAPPDATA%\HamonNative\hamon.log`. The lines that matter: "first Present ...
    same thread", "ABI self-test: toUpper "hamon" = "HAMON", diag_tickTime = ..., time = ...".
-5. Ctrl+End unloads; the log ends with "Present restored, freeing the DLL".
+5. Left Ctrl+End unloads; the log ends with "Present restored, freeing the DLL". Unloading
+   frees the DLL file, so a rebuild can link without quitting the game; then inject again.
+
+## Menu
+
+Modelled on Stand's renderer defaults (Stand OSS source, used for its design only):
+- Layout on a 1920x1080 HUD (pillar/letterboxed to 16:9): top-left at `MenuGrid::default_origin`
+  (1323, 560); 24px magenta address bar, 3px spacer, then 112px tab column + 3px + 450px list;
+  32px rows, up to 14 visible, 6px scrollbar.
+- Colours: accent `#FF00FF` (selected tab/row, address bar), panels black ~40%, white text.
+- Text ~24px rows / ~18px address bar (Stand: `15 * 0.021875 * 2` sprite scale). Stand's font is
+  Be Vietnam Pro (only shipped as a DirectXTK spritefont); Segoe UI stands in.
+- Keys (Stand `input.hpp` defaults), polled with hold-to-repeat:
+
+| Action | Keys |
+|---|---|
+| Open / close | F4, Numpad + |
+| Previous / next tab | Numpad 7 / Numpad 1 (Right Shift / Right Ctrl) |
+| Up / down | Numpad 8 / Numpad 2 (arrows) |
+| Adjust value | Numpad 4 / Numpad 6 (arrows) |
+| Select | Numpad 5, Enter |
+| Back | Numpad 0, Backspace (no submenus yet) |
+
+While open, the menu swallows keyboard and mouse messages so the game doesn't also act on them.
+Known gap: Arma still reacts to the numpad (head look) while the menu is open, so it must read
+the keyboard through raw input / DirectInput rather than window key messages. Not fixed yet.
+
+## Features (`hamon/features.cpp`)
+
+Self tab, from Hamon's `fn_tabself.sqf`, using vanilla commands where Hamon used CBA status
+effects (CBA isn't required by the native layer):
+
+| Hamon item | Native implementation |
+|---|---|
+| Immortality | `player allowDamage false` (off: `true`) |
+| Auto Heal | every second: if `damage player > 0` then `setDamage 0` (no ACE medical yet) |
+| Refill Health | `setDamage 0` |
+| Infinite Stamina | `enableStamina false` + `setFatigue 0` every second (off: `enableStamina true`) |
+| Ignored By Enemies | `setCaptive true` (off: `false`) |
+| Invisibility | `hideObject true` (off: `false`) |
+| Super Run | `setAnimSpeedCoef` 1..3 (back to 1 when set to 1) |
+| Suicide | `setDamage 1` |
+
+Applied immediately on a menu change and re-applied once a second (so they survive respawn).
+Switching a feature off sends the reverse command once, which overrides anything the mission set
+(e.g. a mission's own `allowDamage false`). Toggle state persists across missions in a session.
+Hamon's submenu structure (Movement, Appearance, ...) is flattened until submenus are ported.
 
 ## History
 

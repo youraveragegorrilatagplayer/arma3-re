@@ -1,0 +1,20 @@
+// ImGui overlay drawn inside the game's own swapchain via the Present hook.
+#pragma once
+
+struct IDXGISwapChain;
+
+namespace hamon {
+
+void OverlayPollKeys(bool focused);       // Stand's input scheme: F4/Num+ open, numpad navigation
+bool OverlayVisible();
+void OverlayRender(IDXGISwapChain* sc);   // called every Present, on the game's render thread
+void OverlayShutdown();                    // after Present is unhooked and drained
+
+// SEH-guarded engine access, provided by dllmain.cpp (keeps __try away from C++ objects).
+bool  SpActive();                              // singleplayer world present
+float SafeTime();                              // mission time, 0 on fault
+float SafeTick();                              // diag_tickTime, 0 on fault
+bool  SafeTypeOfPlayer(char* out, unsigned n); // typeOf player into out; false on fault
+bool  SafeSystemChat(const char* msg);         // systemChat msg; false on fault
+
+}  // namespace hamon

@@ -1,20 +1,21 @@
-// HamonNative skeleton: proves the load -> build check -> Present hook -> SQF invoker chain.
+// HamonNative: native layer for the Hamon menu (singleplayer only).
 //
-// Singleplayer only. The layer does nothing unless all of these hold:
-//   - the host is arma3_x64.exe build 2.22.154089 (build_check.hpp)
-//   - BattlEye is not loaded in the process
-//   - Present runs on the game window's thread (so engine calls happen on the engine thread)
-//   - a world exists and isMultiplayer is false (checked every second)
-// Every engine call is wrapped in SEH; any fault disables the layer instead of the game.
-// Ctrl+End (with the game focused) unloads the DLL.
+// Chain: load -> build check -> BattlEye-off -> Present hook -> (first Present) confirm the
+// hook runs on the game window thread -> draw an ImGui menu in the game's swapchain and call
+// SQF handlers from it. F4 / Numpad + toggles the menu (Stand's keys); Left Ctrl+End unloads
+// the DLL. Every engine call
+// is SEH-guarded, so a wrong assumption disables the layer instead of crashing the game.
 #include <windows.h>
 #include <d3d11.h>
 #include <cstdio>
+#include <cstring>
 
 #include "sqf_abi.hpp"
 #include "build_check.hpp"
 #include "log.hpp"
 #include "present_hook.hpp"
+#include "overlay.hpp"
+#include "features.hpp"
 
 using hamon::Log;
 
@@ -22,56 +23,47 @@ static HMODULE       g_self      = nullptr;
 static volatile long g_unloading = 0;
 
 // Present-thread state (only touched from the first thread that calls Present).
-static DWORD     g_presentTid = 0;
-static HWND      g_gameWnd    = nullptr;
-static bool      g_threadOk   = false;
-static bool      g_dead       = false;
-static int       g_lastSp     = -2;
-static float     g_lastTime   = -1.0f;
-static ULONGLONG g_nextCheck  = 0;
+static DWORD g_presentTid = 0;
+static HWND  g_gameWnd    = nullptr;
+static bool  g_threadOk   = false;
+static bool  g_dead       = false;
+static int   g_lastSp     = -2;
+static bool  g_greeted    = false;
 
-// ---- engine calls (may fault if an assumption is wrong; always called through Safe*) ----
+// ---- engine calls (may fault if an assumption is wrong; always reached through Safe*) ----
 
-__declspec(noinline) static int IsSingleplayerUnsafe() { return sqf::IsSingleplayer() ? 1 : 0; }
-
-__declspec(noinline) static float MissionTimeUnsafe() { return sqf::Call(sqf::rva::n_time).AsNumber(); }
-
-__declspec(noinline) static void SelfTestUnsafe(char* out, size_t n) {
-    using namespace sqf;
-    GameValue up   = Call(rva::u_toUpper, GameValue::String("hamon"));
-    GameValue tick = Call(rva::n_diag_tickTime);
-    GameValue t    = Call(rva::n_time);
-    snprintf(out, n, "toUpper \"hamon\" = \"%s\", diag_tickTime = %.3f, time = %.3f",
-             up.AsString(), tick.AsNumber(), t.AsNumber());
+__declspec(noinline) static int IsSpUnsafe() { return sqf::IsSingleplayer() ? 1 : 0; }
+__declspec(noinline) static float TimeUnsafe() { return sqf::Call(sqf::rva::n_time).AsNumber(); }
+__declspec(noinline) static float TickUnsafe() { return sqf::Call(sqf::rva::n_diag_tickTime).AsNumber(); }
+__declspec(noinline) static void TypeOfPlayerUnsafe(char* out, unsigned n) {
+    sqf::GameValue p = sqf::Call(sqf::rva::n_player);
+    sqf::GameValue t = sqf::Call(sqf::rva::u_typeOf, p);
+    strncpy_s(out, n, t.AsString(), _TRUNCATE);
+}
+__declspec(noinline) static void SystemChatUnsafe(const char* msg) {
+    sqf::Call(sqf::rva::u_systemChat, sqf::GameValue::String(msg));
 }
 
-__declspec(noinline) static void GreetUnsafe() {
-    sqf::Call(sqf::rva::u_systemChat,
-              sqf::GameValue::String("[Hamon] native layer loaded (singleplayer). Ctrl+End unloads it."));
-}
+static int SafeIsSp() { __try { return IsSpUnsafe(); } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; } }
 
-static int SafeIsSingleplayer() {
-    __try { return IsSingleplayerUnsafe(); }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
+namespace hamon {
+bool SpActive() { return g_lastSp == 1; }
+float SafeTime() { __try { return TimeUnsafe(); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0.0f; } }
+float SafeTick() { __try { return TickUnsafe(); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0.0f; } }
+bool SafeTypeOfPlayer(char* out, unsigned n) {
+    __try { TypeOfPlayerUnsafe(out, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
-static bool SafeMissionTime(float* out) {
-    __try { *out = MissionTimeUnsafe(); return true; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+bool SafeSystemChat(const char* msg) {
+    __try { SystemChatUnsafe(msg); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
-static bool SafeSelfTest(char* out, size_t n) {
-    __try { SelfTestUnsafe(out, n); return true; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-}
-static bool SafeGreet() {
-    __try { GreetUnsafe(); return true; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-}
+}  // namespace hamon
 
 // ---- unload ----
 
 static DWORD WINAPI UnloadThread(LPVOID) {
     Log("unloading");
-    hamon::UnhookPresent();
+    hamon::UnhookPresent();     // restores Present and waits for in-flight calls to drain
+    hamon::OverlayShutdown();   // safe now: no more OverlayRender can run
     Log("Present restored, freeing the DLL");
     FreeLibraryAndExitThread(g_self, 0);
 }
@@ -79,6 +71,13 @@ static DWORD WINAPI UnloadThread(LPVOID) {
 static void RequestUnload() {
     if (_InterlockedCompareExchange(&g_unloading, 1, 0) != 0) return;
     if (HANDLE t = CreateThread(nullptr, 0, UnloadThread, nullptr, 0, nullptr)) CloseHandle(t);
+}
+
+static bool Edge(int vk, bool& prev) {
+    bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+    bool hit = down && !prev;
+    prev = down;
+    return hit;
 }
 
 // ---- per frame ----
@@ -92,44 +91,37 @@ void hamon::OnFrame(IDXGISwapChain* sc) {
         g_gameWnd = d.OutputWindow;
         DWORD wndTid = g_gameWnd ? GetWindowThreadProcessId(g_gameWnd, nullptr) : 0;
         g_threadOk = g_gameWnd && wndTid == g_presentTid;
-        Log("first Present: thread %lu, game window %p owned by thread %lu, %ux%u -> %s",
-            g_presentTid, g_gameWnd, wndTid, d.BufferDesc.Width, d.BufferDesc.Height,
-            g_threadOk ? "same thread, engine calls allowed"
-                       : "different threads, engine calls disabled (needs a simulation-thread hook)");
+        Log("first Present: thread %lu, window %p (thread %lu), %ux%u -> %s", g_presentTid, g_gameWnd,
+            wndTid, d.BufferDesc.Width, d.BufferDesc.Height,
+            g_threadOk ? "engine calls allowed" : "different thread, layer disabled");
     }
     if (GetCurrentThreadId() != g_presentTid) return;
 
-    if (GetForegroundWindow() == g_gameWnd && (GetAsyncKeyState(VK_CONTROL) & 0x8000) &&
-        (GetAsyncKeyState(VK_END) & 0x8000)) {
-        RequestUnload();
-        return;
-    }
+    // Unload is LEFT Ctrl + End: Right Ctrl is Stand's "next tab" key, and with Num Lock off
+    // Numpad 1 (also "next tab") sends End.
+    static bool pEnd = false;
+    bool focused = GetForegroundWindow() == g_gameWnd;
+    if (focused && (GetAsyncKeyState(VK_LCONTROL) & 0x8000) && Edge(VK_END, pEnd)) { RequestUnload(); return; }
     if (!g_threadOk || g_dead) return;
+    OverlayPollKeys(focused);
 
+    // Refresh the singleplayer flag about once a second.
+    static ULONGLONG nextCheck = 0;
     ULONGLONG now = GetTickCount64();
-    if (now < g_nextCheck) return;
-    g_nextCheck = now + 1000;
-
-    int sp = SafeIsSingleplayer();
-    if (sp < 0) { Log("fault calling isMultiplayer; disabling the layer"); g_dead = true; return; }
-    if (sp != g_lastSp) {
-        Log(sp ? "singleplayer world present: active" : "no world or multiplayer session: inert");
-        g_lastSp = sp;
-        if (!sp) g_lastTime = -1.0f;
+    if (now >= nextCheck) {
+        nextCheck = now + 1000;
+        int sp = SafeIsSp();
+        if (sp < 0) { Log("fault calling isMultiplayer; disabling the layer"); g_dead = true; return; }
+        if (sp != g_lastSp) { Log(sp ? "singleplayer world: active" : "no world / multiplayer: inert"); g_lastSp = sp; }
+        if (!sp) g_greeted = false;
+        if (sp && !g_greeted) {
+            g_greeted = SafeSystemChat("[Hamon] native menu ready. F4 or Numpad + opens it.");
+            if (g_greeted) Log("greeting sent");
+        }
+        if (sp) FeaturesTick();   // re-apply active features (survives respawn), auto heal
     }
-    if (!sp) return;
 
-    float t = 0.0f;
-    if (!SafeMissionTime(&t)) { Log("fault calling time; disabling the layer"); g_dead = true; return; }
-    bool newMission = g_lastTime < 0.0f || t + 0.5f < g_lastTime;
-    g_lastTime = t;
-    if (!newMission) return;
-
-    char buf[256];
-    if (!SafeSelfTest(buf, sizeof(buf))) { Log("fault in ABI self-test; disabling the layer"); g_dead = true; return; }
-    Log("ABI self-test: %s", buf);
-    if (!SafeGreet()) { Log("fault calling systemChat; disabling the layer"); g_dead = true; return; }
-    Log("greeting sent with systemChat");
+    OverlayRender(sc);
 }
 
 // ---- load ----
@@ -147,7 +139,7 @@ static DWORD WINAPI InitThread(LPVOID) {
     Log("HamonNative loaded at %p into pid %lu", g_self, GetCurrentProcessId());
     char why[256] = "";
     if (!HostIsArma()) {
-        Log("host is not arma3_x64.exe; staying inert and unloading");
+        Log("host is not arma3_x64.exe; unloading");
     } else if (GetModuleHandleW(L"BEClient_x64.dll") || GetModuleHandleW(L"BEClient.dll")) {
         Log("BattlEye is loaded; Hamon native is singleplayer only, unloading");
     } else if (!hamon::CheckBuild(why, sizeof(why))) {
@@ -155,10 +147,10 @@ static DWORD WINAPI InitThread(LPVOID) {
     } else if (!hamon::HookPresent()) {
         Log("Present hook failed; unloading");
     } else {
-        Log("build 2.22.154089 confirmed, Present hooked");
+        Log("build 2.22.154089 confirmed, Present hooked; F4 or Numpad + opens the menu");
         for (int i = 0; i < 100 && hamon::PresentCalls() == 0 && !g_unloading; ++i) Sleep(100);
         if (hamon::PresentCalls() == 0)
-            Log("no Present calls in 10 s: the game's swapchain may not share the dummy's vtable");
+            Log("no Present calls yet; the hook fires on the first drawn frame");
         return 0;
     }
     FreeLibraryAndExitThread(g_self, 0);
