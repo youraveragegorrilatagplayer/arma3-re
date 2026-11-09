@@ -43,6 +43,8 @@ namespace rva {
     constexpr uintptr_t b_setFatigue    = 0x51f1a0;   // OBJECT setFatigue SCALAR
     constexpr uintptr_t b_enableStamina = 0x877620;   // OBJECT enableStamina BOOL
     constexpr uintptr_t b_setAnimSpeedCoef = 0x877cb0; // OBJECT setAnimSpeedCoef SCALAR
+    constexpr uintptr_t b_setUnitRecoilCoef = 0x53af80; // OBJECT setUnitRecoilCoefficient SCALAR
+    constexpr uintptr_t b_setCustomAimCoef = 0x877db0; // OBJECT setCustomAimCoef SCALAR
     constexpr uintptr_t n_allUnits      = 0x889380;   // allUnits -> ARRAY
     constexpr uintptr_t u_getPosASL     = 0x512410;   // getPosASL OBJECT -> ARRAY
     // Engine helper (not a command): unwrap an OBJECT GameValue to its raw entity pointer.

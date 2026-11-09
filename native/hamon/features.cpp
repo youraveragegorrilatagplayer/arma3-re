@@ -20,6 +20,7 @@ namespace rva = sqf::rva;
 // What we last pushed to the game, so switching a feature off sends the reverse command once.
 struct Applied {
     bool  immortal = false, stamina = false, captive = false, invisible = false;
+    bool  noRecoil = false, noSway = false;
     float superRun = 1.0f;
 };
 Applied s_applied;
@@ -57,6 +58,14 @@ __declspec(noinline) void ApplyUnsafe() {
     if (NotOne(f.superRun)) Call(rva::b_setAnimSpeedCoef, p, GameValue::Number(f.superRun));
     else if (NotOne(s_applied.superRun)) Call(rva::b_setAnimSpeedCoef, p, GameValue::Number(1.0f));
     s_applied.superRun = f.superRun;
+
+    if (f.noRecoil) Call(rva::b_setUnitRecoilCoef, p, GameValue::Number(0.0f));
+    else if (s_applied.noRecoil) Call(rva::b_setUnitRecoilCoef, p, GameValue::Number(1.0f));
+    s_applied.noRecoil = f.noRecoil;
+
+    if (f.noSway) Call(rva::b_setCustomAimCoef, p, GameValue::Number(0.0f));
+    else if (s_applied.noSway) Call(rva::b_setCustomAimCoef, p, GameValue::Number(1.0f));
+    s_applied.noSway = f.noSway;
 
     if (f.autoHeal && Call(rva::u_damage, p).AsNumber() > 0.0f)
         Call(rva::b_setDamage, p, GameValue::Number(0.0f));

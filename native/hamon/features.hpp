@@ -12,6 +12,8 @@ struct FeatureState {
     bool  captive   = false;   // Ignored By Enemies -> setCaptive true (Hamon: CBA setCaptive)
     bool  invisible = false;   // Invisibility     -> hideObject true (Hamon: CBA setHidden)
     float superRun  = 1.0f;    // Super Run        -> setAnimSpeedCoef, 1..3
+    bool  noRecoil  = false;   // No Recoil        -> setUnitRecoilCoefficient 0
+    bool  noSway    = false;   // No Sway          -> setCustomAimCoef 0
 };
 
 extern FeatureState g_feat;

@@ -170,9 +170,11 @@ void hamon::OnFrame(IDXGISwapChain* sc) {
             g_greeted = SafeSystemChat("[Hamon] native menu ready. F4 or Numpad + opens it.");
             if (g_greeted) Log("greeting sent");
         }
-        if (sp) FeaturesTick();   // re-apply active features (survives respawn), auto heal
     }
 
+    // Apply features every frame: some (no recoil, super run) have to beat mods that also
+    // set the same values. FeaturesTick self-guards on SpActive and faults.
+    FeaturesTick();
     OverlayRender(sc);
 }
 
