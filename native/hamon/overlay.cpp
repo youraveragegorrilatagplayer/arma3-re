@@ -185,6 +185,7 @@ static bool Init(IDXGISwapChain* sc) {
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
+    io.MouseDrawCursor = false;   // keyboard-only navigation; never show a cursor
     float px = design::FONT_ROW * (d.BufferDesc.Height / 1080.0f);
     ImFontConfig cfg;
     cfg.OversampleH = 3;
@@ -227,7 +228,6 @@ static void DrawChevron(ImDrawList* dl, float x2, float cy, float s, ImU32 col) 
 
 static void SetVisible(bool v) {
     s_visible = v;
-    if (s_init) ImGui::GetIO().MouseDrawCursor = v;
     Log("menu %s", v ? "opened" : "closed");
 }
 
@@ -266,8 +266,10 @@ void OverlayPollKeys(bool focused) {
     if (KeyHit({VK_F4, VK_ADD}, kOpen, false)) SetVisible(!s_visible);
     if (!s_visible) return;
 
-    if (KeyHit({VK_RSHIFT, VK_NUMPAD7}, kRootUp, true))     { SwitchTab(s_tab - 1); return; }
-    if (KeyHit({VK_RCONTROL, VK_NUMPAD1}, kRootDown, true)) { SwitchTab(s_tab + 1); return; }
+    // Each binding lists the Num-Lock-on key and its Num-Lock-off equivalent, so the numpad
+    // works either way (Num7=Home, Num1=End, Num5=Clear, Num0=Insert when Num Lock is off).
+    if (KeyHit({VK_RSHIFT, VK_NUMPAD7, VK_HOME}, kRootUp, true))     { SwitchTab(s_tab - 1); return; }
+    if (KeyHit({VK_RCONTROL, VK_NUMPAD1, VK_END}, kRootDown, true)) { SwitchTab(s_tab + 1); return; }
 
     Frame& fr = Top();
     int n = (int)CurList().children.size();
@@ -277,11 +279,11 @@ void OverlayPollKeys(bool focused) {
         const Node& item = CurList().children[fr.cursor];
         if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) { if (item.kind == Kind::Slider) Nudge(item, +1); else if (item.kind == Kind::List) Descend(item); }
         if (KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true))   { if (item.kind == Kind::Slider) Nudge(item, -1); else Back(); }
-        if (KeyHit({VK_RETURN, VK_NUMPAD5}, kClick, false)) Activate(item);
+        if (KeyHit({VK_RETURN, VK_NUMPAD5, VK_CLEAR}, kClick, false)) Activate(item);
     } else {
         KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true) && (Back(), true);
     }
-    if (KeyHit({VK_BACK, VK_NUMPAD0}, kBack, false)) Back();
+    if (KeyHit({VK_BACK, VK_NUMPAD0, VK_INSERT}, kBack, false)) Back();
 }
 
 static const char* RowValue(const Node& r, char* buf, size_t n) {
@@ -359,25 +361,6 @@ static void DrawMenu() {
         dl->AddRectFilled(ImVec2(sx, ty0 + listH * fr.scroll / n), ImVec2(sx + scroll, ty0 + listH * (fr.scroll + visible) / n), ACCENT);
     }
 
-    // mouse: hover only re-selects when the mouse actually moved, so a stationary cursor
-    // doesn't fight keyboard navigation. Clicks always work.
-    static ImVec2 s_lastMouse = ImVec2(-1, -1);
-    ImVec2 m = io.MousePos;
-    bool moved = m.x != s_lastMouse.x || m.y != s_lastMouse.y;
-    s_lastMouse = m;
-    for (int i = 0; i < nTabs; ++i) {
-        float yy = ty0 + i * rowH;
-        if (m.x >= ox && m.x <= ox + tabW && m.y >= yy && m.y <= yy + rowH && ImGui::IsMouseClicked(0)) SwitchTab(i);
-    }
-    for (int vi = 0; vi < visible; ++vi) {
-        int i = fr.scroll + vi;
-        if (i >= n) break;
-        float ry = ty0 + vi * rowH;
-        if (m.x >= lx && m.x <= lx + cmdW && m.y >= ry && m.y <= ry + rowH) {
-            if (moved) fr.cursor = i;
-            if (ImGui::IsMouseClicked(0)) { fr.cursor = i; Activate(items[i]); }
-        }
-    }
 }
 
 // Top-down radar: player at centre, north up, a dot per unit from its east/north offset.
