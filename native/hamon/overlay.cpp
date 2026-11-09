@@ -23,6 +23,7 @@
 
 #include "features.hpp"
 #include "self_more.hpp"
+#include "vehicle.hpp"
 #include "log.hpp"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
@@ -44,25 +45,37 @@ namespace design {
 }
 
 // ---- command tree ----
-enum class Kind { List, Toggle, Slider, Action, Info, Select };
+enum class Kind { List, Toggle, Slider, Action, Info, Select, Divider };
 struct Node {
-    const char* name;
-    Kind        kind;
+    std::string name;
+    Kind        kind = Kind::Info;
     const char* desc  = "";
     bool*       b     = nullptr;
     float*      f     = nullptr;
     float       fmin = 0, fmax = 1, fstep = 0.1f;
     void      (*action)() = nullptr;
+    void      (*actionArg)(int) = nullptr;   // Action with an argument (e.g. a catalog index)
+    int         arg   = 0;
     const char* (*info)() = nullptr;
     int*        iv    = nullptr;        // Select: chosen index
     const char* const* opts = nullptr;  // Select: option labels
     int         optCount = 0;
+    void      (*gen)(Node&) = nullptr;  // dynamic List: rebuilds children each time it's entered
+    int         tag   = 0;              // dynamic List: parameter for gen
     std::vector<Node> children;
 };
 
-static Node List(const char* n, std::vector<Node> c, const char* d = "") {
-    Node x; x.name = n; x.kind = Kind::List; x.desc = d; x.children = std::move(c); return x;
+static Node List(std::string n, std::vector<Node> c, const char* d = "") {
+    Node x; x.name = std::move(n); x.kind = Kind::List; x.desc = d; x.children = std::move(c); return x;
 }
+static Node Dyn(const char* n, void (*gen)(Node&), int tag = 0, const char* d = "") {
+    Node x; x.name = n; x.kind = Kind::List; x.desc = d; x.gen = gen; x.tag = tag; return x;
+}
+static Node ActionI(std::string n, void (*a)(int), int arg, const char* d = "") {
+    Node x; x.name = std::move(n); x.kind = Kind::Action; x.desc = d; x.actionArg = a; x.arg = arg; return x;
+}
+static Node Divider(const char* n) { Node x; x.name = n; x.kind = Kind::Divider; return x; }
+static Node Note(std::string n) { Node x; x.name = std::move(n); x.kind = Kind::Info; return x; }
 static Node Toggle(const char* n, const char* d, bool* b) {
     Node x; x.name = n; x.kind = Kind::Toggle; x.desc = d; x.b = b; return x;
 }
@@ -110,6 +123,130 @@ static const char* InfoVel() {
     static char b[64]; if (!SpActive()) return "-";
     float v[3];
     return SafeVelocity(v) ? (snprintf(b, sizeof b, "[%.1f %.1f %.1f]", v[0], v[1], v[2]), b) : "<none>";
+}
+
+// ---- Vehicle tab dynamic lists ----
+
+static bool LessI(const std::string& a, const std::string& b) { return _stricmp(a.c_str(), b.c_str()) < 0; }
+static void SortedAdd(std::vector<std::string>& v, const std::string& s) {
+    if (std::find(v.begin(), v.end(), s) == v.end()) v.push_back(s);
+}
+static Node SpawnNode(const std::vector<VehEntry>& cat, int i) { return ActionI(cat[i].name, VehSpawn, i, cat[i].cls.c_str()); }
+
+// By Type > <category>: that category's vehicles, by mod.
+static void GenCategory(Node& n) {
+    n.children.clear();
+    const auto& cat = VehCatalog();
+    std::vector<std::string> mods;
+    for (const VehEntry& e : cat) if (e.cat == n.tag) SortedAdd(mods, e.mod);
+    std::sort(mods.begin(), mods.end(), LessI);
+    for (const std::string& m : mods) {
+        Node l = List(m, {});
+        for (int i = 0; i < (int)cat.size(); ++i)
+            if (cat[i].cat == n.tag && cat[i].mod == m) l.children.push_back(SpawnNode(cat, i));
+        n.children.push_back(std::move(l));
+    }
+    if (n.children.empty()) n.children.push_back(Note(cat.empty() ? "Vehicle catalog unavailable (see log)" : "None loaded"));
+}
+
+// By Faction > <faction> > <category>.
+static void GenFactions(Node& n) {
+    n.children.clear();
+    const auto& cat = VehCatalog();
+    std::vector<std::string> factions;
+    for (const VehEntry& e : cat) SortedAdd(factions, e.faction);
+    std::sort(factions.begin(), factions.end(), LessI);
+    for (const std::string& f : factions) {
+        Node fl = List(f, {});
+        for (int c = 0; c < kVehCats; ++c) {
+            Node cl = List(kVehCatNames[c], {});
+            for (int i = 0; i < (int)cat.size(); ++i)
+                if (cat[i].cat == c && cat[i].faction == f) cl.children.push_back(SpawnNode(cat, i));
+            if (!cl.children.empty()) fl.children.push_back(std::move(cl));
+        }
+        n.children.push_back(std::move(fl));
+    }
+    if (n.children.empty()) n.children.push_back(Note("Vehicle catalog unavailable (see log)"));
+}
+
+static void GenSpawned(Node& n) {
+    n.children.clear();
+    std::vector<std::string> labels = VehSpawnedLabels();
+    for (int i = 0; i < (int)labels.size(); ++i)
+        n.children.push_back(List(labels[i], {
+            ActionI("Teleport Into", VehSpawnedInto, i),
+            ActionI("Bring To Me", VehSpawnedBring, i),
+            ActionI("Delete", VehSpawnedDelete, i),
+        }));
+    if (n.children.empty()) n.children.push_back(Note("No spawned vehicles"));
+}
+
+static void GenOptions(Node& n, std::vector<std::string> labels, void (*apply)(int)) {
+    n.children.clear();
+    for (int i = 0; i < (int)labels.size(); ++i) n.children.push_back(ActionI(labels[i], apply, i));
+    if (n.children.empty()) n.children.push_back(Note(VehListNote()));
+}
+static void GenPaint(Node& n) { GenOptions(n, VehPaintOptions(), VehPaint); }
+static void GenParts(Node& n) { GenOptions(n, VehPartOptions(), VehPart); }
+
+static Node BuildVehicle() {
+    std::vector<Node> spawner = {Dyn("By Faction", GenFactions, 0, "Every faction's vehicles, then by type."), Divider("By Type")};
+    for (int c = 0; c < kVehCats; ++c) spawner.push_back(Dyn(kVehCatNames[c], GenCategory, c));
+    for (Node& x : std::vector<Node>{
+             Divider("Settings"),
+             Toggle("Drive Spawned Vehicles", "Puts you in the driver's seat (or any free seat).", &g_feat.spInside),
+             Toggle("Spawn Aircraft In The Air", "Aircraft spawn at 300 m with the engine running.", &g_feat.spAirInAir),
+             Toggle("Spawn In Front", "Spawns 10 m in front of you. Off: spawns where you stand.", &g_feat.spFront),
+             Toggle("Delete Previous Vehicle", "Deletes your last spawned vehicle.", &g_feat.spDeletePrev),
+             Toggle("Keep Velocity", "Spawning while moving puts you in the new vehicle at the same speed and heading.", &g_feat.spKeepVel),
+             Toggle("Make Spawned Vehicles Indestructible", "", &g_feat.spIndestructible),
+             Divider("Spawned Vehicles"),
+             Dyn("List Of Spawned Vehicles", GenSpawned),
+             Toggle("Map Markers On Spawned Vehicles", "Shows your spawned vehicles on your map (only you see the markers).", &g_feat.vehMarkers),
+             Action("Delete All Spawned Vehicles", "", VehDeleteAllSpawned),
+         })
+        spawner.push_back(std::move(x));
+
+    return List("Vehicle", {
+        List("Spawner", std::move(spawner), "Every vehicle from your loaded mods, by type and then by mod."),
+        List("Paint & Parts", {
+            Dyn("Paint", GenPaint, 0, "The paint schemes the vehicle's config offers."),
+            Dyn("Parts", GenParts, 0, "Select a part to add or remove it."),
+        }),
+        List("Handling & Cargo", {
+            Action("Air Brake", "Helicopters and VTOLs stop dead in the air.", VehAirBrake),
+            Toggle("Never Flip", "If the land vehicle you're in rolls onto its side or roof while slow, it's set back on its wheels.", &g_feat.neverFlip),
+        }),
+        Divider("Current Vehicle"),
+        Action("Fix Vehicle", "Repairs, refuels and rearms.", VehFix),
+        Toggle("Indestructible", "Whatever vehicle you're in can't be damaged.", &g_feat.vehGod),
+        Toggle("Infinite Fuel", "Keeps the vehicle you're in fuelled.", &g_feat.vehFuel),
+        Toggle("Super Drive", "Hold forward to accelerate far beyond the vehicle's normal top speed (land vehicles you drive).", &g_feat.superDrive),
+        Slider("Super Drive Acceleration", "Extra acceleration in m/s².", &g_feat.superDriveAccel, 5.0f, 100.0f, 5.0f),
+        Action("Boost", "Instantly adds 30 m/s of forward speed.", VehBoost),
+        Action("Turn Vehicle Upright", "", VehUpright),
+        Action("Toggle Engine On/Off", "", VehEngine),
+        Action("Lock/Unlock Doors", "", VehLockToggle),
+        Toggle("Invisibility", "Hides the vehicle you're in from everyone.", &g_feat.vehInvisible),
+        Toggle("Auto Countermeasures", "When a missile is fired at the vehicle you're in, its flares or chaff go out automatically.", &g_feat.autoCM),
+        Toggle("Missiles Always Miss", "With Auto Countermeasures on, locked missiles fired at you lose their lock.", &g_feat.cmSpoof),
+        Toggle("Lock-On Warning", "Beeps when something locks onto the vehicle you're in, and again if it fires.", &g_feat.lockWarn),
+        Toggle("Auto Repair", "Fixes the vehicle you're in about once a second.", &g_feat.autoRepair),
+        Toggle("Instant Reload", "Vehicle weapons you fire have no delay between shots.", &g_feat.instantReload),
+        Toggle("Ammo Regen", "Rearms the vehicle you're in every 3 seconds.", &g_feat.ammoRegen),
+        Action("Unlimited Cargo Space", "Lets the vehicle hold any amount of cargo.", VehUnlimitedCargo),
+        Action("Empty Cargo", "Deletes everything in the vehicle's inventory.", VehEmptyCargo),
+        Action("Unlock Vehicle I'm Looking At", "", VehUnlockLooking),
+        Divider("Saved Vehicle"),
+        Action("Save This Vehicle", "Remembers the vehicle so you can call it back from anywhere.", VehSave),
+        Action("Bring Saved Vehicle", "Moves your saved vehicle next to you, if nobody is in it.", VehBringSaved),
+        Action("Teleport Into Saved Vehicle", "", VehIntoSaved),
+        Divider("Other"),
+        Action("Enter Nearest Vehicle", "Gets you into the closest vehicle within 50 m with a free seat.", VehEnterNearest),
+        Action("Teleport Into Last Vehicle", "", VehIntoLast),
+        Action("Destroy", "", VehDestroy),
+        Action("Delete", "Deletes the vehicle.", VehDelete),
+    });
 }
 
 static Node BuildRoot() {
@@ -200,7 +337,7 @@ static Node BuildRoot() {
             Toggle("Ignored By Enemies", "Enemy AI won't target you (captive).",  &g_feat.captive),
             Action("Suicide",            "Kills your unit.",                      ActSuicide),
         }),
-        List("Vehicle", {Info("(fn_tabvehicle.sqf)", "Not ported yet.", nullptr)}),
+        BuildVehicle(),
         List("World", {
             Toggle("Unit Radar", "Top-down radar of every unit, read from memory.", &s_radar),
             Slider("Radar Range", "Metres shown to the radar edge.", &s_radarRange, 50.0f, 1000.0f, 50.0f),
@@ -243,8 +380,50 @@ static void SwitchTab(int t) {
     s_nav.assign(1, Frame{&s_root.children[s_tab]});
 }
 
-static void Descend(const Node& list) { s_nav.push_back(Frame{&list}); }
+// Move the cursor by dir, skipping dividers (wraps around).
+static int Step(const Node& list, int cur, int dir) {
+    int n = (int)list.children.size();
+    for (int k = 0; k < n; ++k) {
+        cur = (cur + dir + n) % n;
+        if (list.children[cur].kind != Kind::Divider) return cur;
+    }
+    return cur;
+}
+static int FirstItem(const Node& list) {
+    int n = (int)list.children.size();
+    for (int i = 0; i < n; ++i) if (list.children[i].kind != Kind::Divider) return i;
+    return 0;
+}
+
+// Dynamic lists are rebuilt on entry. Only the list being entered is rebuilt; no frame points
+// into its children at that moment (its own frame isn't pushed yet, deeper ones are gone).
+static void Regen(const Node& list) {
+    if (list.gen) list.gen(const_cast<Node&>(list));
+}
+static void Descend(const Node& list) {
+    Regen(list);
+    s_nav.push_back(Frame{&list});
+    Top().cursor = FirstItem(list);
+}
 static void Back() { if (s_nav.size() > 1) s_nav.pop_back(); }
+
+static bool s_pendingBackRefresh = false;
+void OverlayBackRefresh() { s_pendingBackRefresh = true; }
+
+// Runs at the start of the next key poll, so the action that asked for it has returned
+// (rebuilding frees the node it was called from).
+static void DoBackRefresh() {
+    if (!s_pendingBackRefresh) return;
+    s_pendingBackRefresh = false;
+    if (s_nav.size() > 1) s_nav.pop_back();
+    const Node& list = *Top().list;
+    if (!list.gen || s_nav.size() < 2) return;   // a tab root is never dynamic
+    Regen(list);
+    int n = (int)list.children.size();
+    Frame& fr = Top();
+    if (fr.cursor >= n) fr.cursor = n ? n - 1 : 0;
+    if (n && list.children[fr.cursor].kind == Kind::Divider) fr.cursor = Step(list, fr.cursor, 1);
+}
 
 // ---- ImGui / D3D ----
 
@@ -339,7 +518,10 @@ static void Activate(const Node& r) {
     switch (r.kind) {
         case Kind::List:   Descend(r); break;
         case Kind::Toggle: if (r.b) { *r.b = !*r.b; FeaturesApply(); } break;
-        case Kind::Action: if (r.action) r.action(); break;
+        case Kind::Action:
+            if (r.action) r.action();
+            else if (r.actionArg) r.actionArg(r.arg);
+            break;
         default: break;
     }
 }
@@ -361,6 +543,7 @@ void OverlayPollKeys(bool focused) {
     if (!s_init || !focused) return;
     if (KeyHit({VK_F4, VK_ADD}, kOpen, false)) SetVisible(!s_visible);
     if (!s_visible) return;
+    DoBackRefresh();
 
     // Each binding lists the Num-Lock-on key and its Num-Lock-off equivalent, so the numpad
     // works either way (Num7=Home, Num1=End, Num5=Clear, Num0=Insert when Num Lock is off).
@@ -370,8 +553,8 @@ void OverlayPollKeys(bool focused) {
     Frame& fr = Top();
     int n = (int)CurList().children.size();
     if (n > 0) {
-        if (KeyHit({VK_DOWN, VK_NUMPAD2}, kDown, true)) fr.cursor = (fr.cursor + 1) % n;
-        if (KeyHit({VK_UP, VK_NUMPAD8}, kUp, true))     fr.cursor = (fr.cursor - 1 + n) % n;
+        if (KeyHit({VK_DOWN, VK_NUMPAD2}, kDown, true)) fr.cursor = Step(CurList(), fr.cursor, +1);
+        if (KeyHit({VK_UP, VK_NUMPAD8}, kUp, true))     fr.cursor = Step(CurList(), fr.cursor, -1);
         const Node& item = CurList().children[fr.cursor];
         if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) {
             if (item.kind == Kind::Slider) Nudge(item, +1);
@@ -432,9 +615,9 @@ static void DrawMenu() {
 
     // address bar: breadcrumb left, counter right
     dl->AddRectFilled(ImVec2(ox, oy), ImVec2(ox + menuW, oy + hdrH), ACCENT);
-    char path[192] = "HAMON";
-    for (const Frame& f : s_nav) { strcat_s(path, " / "); strcat_s(path, f.list->name); }
-    Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, path);
+    std::string path = "HAMON";
+    for (const Frame& f : s_nav) { path += " / "; path += f.list->name; }
+    Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, path.c_str());
     char cnt[24]; snprintf(cnt, sizeof cnt, "%d/%d", n ? fr.cursor + 1 : 0, n);
     TextR(dl, fHdr, ox + menuW - 6 * s, oy + vcentre(hdrH, fHdr), TEXT_SEL, cnt);
 
@@ -443,7 +626,7 @@ static void DrawMenu() {
         float yy = ty0 + i * rowH;
         bool act = i == s_tab;
         dl->AddRectFilled(ImVec2(ox, yy), ImVec2(ox + tabW, yy + rowH), act ? ACCENT : LIST_BG);
-        Text(dl, fRow, ImVec2(ox + 6 * s, yy + vcentre(rowH, fRow)), act ? TEXT_SEL : TEXT, s_root.children[i].name);
+        Text(dl, fRow, ImVec2(ox + 6 * s, yy + vcentre(rowH, fRow)), act ? TEXT_SEL : TEXT, s_root.children[i].name.c_str());
     }
 
     // current list
@@ -455,10 +638,15 @@ static void DrawMenu() {
         if (i >= n) break;
         const Node& r = items[i];
         float ry = ty0 + vi * rowH;
+        if (r.kind == Kind::Divider) {   // section label, centred and dim; the cursor skips it
+            ImVec2 ts = s_font->CalcTextSizeA(fRow * 0.8f, FLT_MAX, 0, r.name.c_str());
+            Text(dl, fRow * 0.8f, ImVec2(lx + (cmdW - ts.x) * 0.5f, ry + vcentre(rowH, fRow * 0.8f)), TEXT_DIM, r.name.c_str());
+            continue;
+        }
         bool sel = i == fr.cursor;
         if (sel) dl->AddRectFilled(ImVec2(lx, ry), ImVec2(lx + cmdW, ry + rowH), ACCENT);
         ImU32 tcol = (r.kind == Kind::Info && !sel) ? TEXT_DIM : (sel ? TEXT_SEL : TEXT);
-        Text(dl, fRow, ImVec2(lx + 6 * s, ry + vcentre(rowH, fRow)), tcol, r.name);
+        Text(dl, fRow, ImVec2(lx + 6 * s, ry + vcentre(rowH, fRow)), tcol, r.name.c_str());
         float rightX = lx + cmdW - 6 * s - (n > visible ? scroll : 0);
         ImU32 vcol = sel ? TEXT_SEL : TEXT;
         if (r.kind == Kind::Toggle)    DrawCheck(dl, rightX, ry + rowH * 0.5f, s, r.b && *r.b, vcol);

@@ -38,6 +38,27 @@ struct FeatureState {
     bool  hamonNvg     = false;  // Night Vision: wear Hamon NVGs (grey ENVG-II)
     int   nvColour     = 0;      // Night Vision: ACE tint (0 = goggles' own)
     bool  nvPerfect    = false;  // Night Vision: ACE perfect image
+
+    // Vehicle (vehicle.cpp)
+    bool  vehGod        = false; // Indestructible: allowDamage false on the vehicle you're in
+    bool  vehFuel       = false; // Infinite Fuel
+    bool  superDrive    = false; // Super Drive: hold forward to accelerate past top speed
+    float superDriveAccel = 20.0f; // m/s², 5..100
+    bool  vehInvisible  = false; // Invisibility: hideObjectGlobal on the vehicle you're in
+    bool  autoCM        = false; // Auto Countermeasures on an incoming missile
+    bool  cmSpoof       = false; // Missiles Always Miss (with Auto Countermeasures)
+    bool  lockWarn      = false; // Lock-On Warning
+    bool  autoRepair    = false; // Auto Repair, once a second
+    bool  instantReload = false; // Instant Reload for your seat's weapons
+    bool  ammoRegen     = false; // Ammo Regen, every 3 s
+    bool  neverFlip     = false; // Never Flip (land vehicles)
+    bool  vehMarkers    = false; // Map Markers On Spawned Vehicles
+    bool  spInside      = true;  // Spawner: Drive Spawned Vehicles
+    bool  spAirInAir    = true;  // Spawner: Spawn Aircraft In The Air
+    bool  spFront       = true;  // Spawner: Spawn In Front
+    bool  spDeletePrev  = false; // Spawner: Delete Previous Vehicle
+    bool  spKeepVel     = false; // Spawner: Keep Velocity
+    bool  spIndestructible = false; // Spawner: Make Spawned Vehicles Indestructible
 };
 
 extern FeatureState g_feat;

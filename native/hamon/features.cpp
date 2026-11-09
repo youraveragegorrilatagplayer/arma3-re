@@ -6,6 +6,7 @@
 #include "sqf_abi.hpp"
 #include "overlay.hpp"   // SpActive
 #include "self_more.hpp" // SelfPossessing, SelfMoreTick
+#include "vehicle.hpp"   // VehicleTick
 #include "log.hpp"
 
 namespace hamon {
@@ -186,6 +187,7 @@ void FeaturesApply()   { Run(ApplyUnsafe, "feature apply"); }
 void FeaturesTick()    {
     SelfMoreTick();                       // before ApplyUnsafe: shot detection reads ammo first
     Run(ApplyUnsafe, "feature tick");
+    VehicleTick();
 }
 bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
 bool FeaturesHeal()    { return Run(HealUnsafe, "Refill Health"); }

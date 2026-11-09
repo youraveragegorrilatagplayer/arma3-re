@@ -150,6 +150,29 @@ Gaps and differences:
 - Hamon NVGs' extra thermal palettes come from Hamon's config patch, so they need the Hamon
   PBO loaded; otherwise it's a normal ENVG-II.
 
+### Vehicle (`hamon/vehicle.cpp`)
+
+Ported from `fn_tabvehicle.sqf`, `fn_spawnvehicle.sqf`, `fn_vehiclecatalog.sqf` and
+`fn_vehicleextras.sqf`. The catalog walks `configFile >> "CfgVehicles"` natively (`count` /
+`select` on the config, no `configClasses` condition string) the first time a spawner list is
+opened, then is cached. Spawner (by type then mod, by faction then type, the six spawn settings,
+spawned-vehicle list with teleport/bring/delete, map markers, delete all), Paint & Parts, Air
+Brake, Never Flip, and the whole Current Vehicle / Saved Vehicle / Other sections.
+
+The overlay gained dynamic lists (rebuilt on entry), actions with an argument, and dividers.
+
+Gaps and differences:
+- Auto Countermeasures polls `getSensorThreats` every 250 ms instead of the IncomingMissile
+  event. Flares fire through the turret unit's `forceWeaponFire` (falls back to `fire`).
+- Missiles Always Miss: missiles are taken from the threat list and from `nearestObjects
+  ["MissileBase"]` within 4 km; a missile whose `missileTarget` is your vehicle gets
+  `setMissileTarget objNull`. Untested whether the threat list holds the missile itself.
+- Lock-On Warning beeps and notifies; the on-screen marker at the attacker is not drawn.
+- Indestructible / Invisibility use `allowDamage` / `hideObjectGlobal` (Hamon: CBA status effects).
+- Instant Reload sets `setWeaponReloadingTime 0` every frame for your seat's weapons.
+- Not ported: Search (needs a text prompt), Vehicle Mouse Aim, Paradrop All Cargo (ACE and
+  Antistasi SQF functions), Antistasi vehicle registration on spawn.
+
 ### Self features
 
 Applied immediately on a menu change and re-applied once a second (so they survive respawn).
