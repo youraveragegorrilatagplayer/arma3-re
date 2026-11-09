@@ -48,6 +48,10 @@ namespace rva {
     constexpr uintptr_t b_setCustomAimCoef = 0x877db0; // OBJECT setCustomAimCoef SCALAR
     constexpr uintptr_t u_currentMuzzle = 0x46ac40;    // currentMuzzle OBJECT -> STRING
     constexpr uintptr_t b_setAmmo       = 0x535840;    // OBJECT setAmmo ARRAY [muzzle, count]
+    constexpr uintptr_t u_posCameraToWorld = 0x7ea9b0; // positionCameraToWorld ARRAY -> ARRAY (AGL)
+    constexpr uintptr_t u_createVehicle = 0x54aa60;    // createVehicle ARRAY -> OBJECT
+    constexpr uintptr_t b_setVelocity   = 0x523fd0;    // OBJECT setVelocity ARRAY
+    constexpr uintptr_t b_setVectorDirAndUp = 0x523970; // OBJECT setVectorDirAndUp ARRAY
     // Array construction helpers and the ARRAY GameType global.
     constexpr uintptr_t fn_createArray  = 0x2c9100;    // (GameState*, GameValue* out, GameType** ARRAY)
     constexpr uintptr_t fn_arrayResize  = 0x17c4f0;    // (AutoArray*, int newSize)

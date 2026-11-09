@@ -21,7 +21,8 @@ extern FeatureState g_feat;
 
 void FeaturesApply();     // push the current state to the player now (after a menu change)
 void FeaturesTick();      // once a second: re-apply (survives respawn) and auto heal
-bool FeaturesHeal();      // Refill Health
-bool FeaturesSuicide();   // Suicide
+bool FeaturesHeal();          // Refill Health
+bool FeaturesSuicide();       // Suicide
+bool FeaturesLaunchMissile(); // Launch a missile in the look direction
 
 }  // namespace hamon

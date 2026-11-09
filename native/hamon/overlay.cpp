@@ -79,6 +79,7 @@ static float s_radarRange = 200.0f;   // metres to the radar edge
 static void ActChat()    { SafeSystemChat("[Hamon] systemChat from the native menu."); }
 static void ActHeal()    { FeaturesHeal(); }
 static void ActSuicide() { SetVisible(false); FeaturesSuicide(); }
+static void ActMissile() { SetVisible(false); FeaturesLaunchMissile(); }
 static const char* InfoTime()  { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTime()); return b; }
 static const char* InfoTick()  { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTick()); return b; }
 static const char* InfoClass() { static char b[96]; if (!SpActive()) return "-"; return SafeTypeOfPlayer(b, sizeof b) ? b : "<fault>"; }
@@ -106,6 +107,7 @@ static Node BuildRoot() {
                 Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
                 Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
                 Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
+                Action("Launch Missile", "Spawn a Titan missile and fire it where you look (closes the menu).", ActMissile),
             }),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),

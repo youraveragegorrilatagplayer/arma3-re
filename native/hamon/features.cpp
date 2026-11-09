@@ -87,6 +87,38 @@ __declspec(noinline) void SuicideUnsafe() {
     if (!p.IsNil()) Call(rva::b_setDamage, p, GameValue::Number(1.0f));
 }
 
+// Spawn a real missile at the camera and fling it in the look direction. Vector math in C++
+// (read camera points, normalise); the rest is createVehicle + setVelocity. Homing is phase 2.
+__declspec(noinline) void LaunchMissileUnsafe() {
+    auto N = [](float f) { return GameValue::Number(f); };
+    using sqf::MakeArray;
+    auto camAt = [&](float d, float o[3]) {
+        GameValue r = Call(rva::u_posCameraToWorld, MakeArray({N(0), N(0), N(d)}));
+        o[0] = sqf::ArrF(r, 0); o[1] = sqf::ArrF(r, 1); o[2] = sqf::ArrF(r, 2);
+    };
+    float p0[3], p1[3];
+    camAt(0.0f, p0);
+    camAt(10.0f, p1);
+    float dir[3] = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
+    float len = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    if (len < 0.001f) return;
+    for (float& c : dir) c /= len;
+    float st[3] = {p0[0] + dir[0] * 4, p0[1] + dir[1] * 4, p0[2] + dir[2] * 4};
+    const float speed = 180.0f;
+
+    GameValue veh = Call(rva::u_createVehicle, MakeArray({
+        GameValue::String("M_Titan_AT"),
+        MakeArray({N(st[0]), N(st[1]), N(st[2])}),
+        MakeArray({}),
+        N(0.0f),
+        GameValue::String("CAN_COLLIDE"),
+    }));
+    if (veh.IsNil()) return;
+    Call(rva::b_setVectorDirAndUp, veh,
+         MakeArray({MakeArray({N(dir[0]), N(dir[1]), N(dir[2])}), MakeArray({N(0), N(0), N(1)})}));
+    Call(rva::b_setVelocity, veh, MakeArray({N(dir[0] * speed), N(dir[1] * speed), N(dir[2] * speed)}));
+}
+
 bool SafeRun(void (*fn)()) {
     __try { fn(); return true; }
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
@@ -106,5 +138,6 @@ void FeaturesApply()   { Run(ApplyUnsafe, "feature apply"); }
 void FeaturesTick()    { Run(ApplyUnsafe, "feature tick"); }
 bool FeaturesHeal()    { return Run(HealUnsafe, "Refill Health"); }
 bool FeaturesSuicide() { return Run(SuicideUnsafe, "Suicide"); }
+bool FeaturesLaunchMissile() { return Run(LaunchMissileUnsafe, "Launch Missile"); }
 
 }  // namespace hamon
