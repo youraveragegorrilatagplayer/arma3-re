@@ -12,7 +12,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <cstdarg>
 #include <initializer_list>
+#include <string>
 #include <vector>
 
 #include "imgui.h"
@@ -20,6 +22,7 @@
 #include "backends/imgui_impl_win32.h"
 
 #include "features.hpp"
+#include "self_more.hpp"
 #include "log.hpp"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
@@ -83,6 +86,13 @@ static bool  s_radar      = false;
 static float s_radarRange = 200.0f;   // metres to the radar edge
 
 static const char* const kMissileOpts[] = {"Titan AT", "Scalpel", "DAGR", "Macer"};
+static const char* const kRoleOpts[]    = {"Rifleman", "Medic", "Anti-Tank", "Machine Gunner", "Anti-Air"};
+static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers"};
+static const char* const kNvOpts[]      = {"Goggles' Own", "Green", "White Phosphor", "Black & White", "Amber",
+                                           "Red", "Blue", "Cyan", "Purple", "Pink"};
+
+template <int I> static void ActPresetLoad() { SelfPresetLoad(I); }
+template <int I> static void ActPresetSave() { SelfPresetSave(I); }
 
 static void ActChat()    { SafeSystemChat("[Hamon] systemChat from the native menu."); }
 static void ActHeal()    { FeaturesHeal(); }
@@ -114,6 +124,7 @@ static Node BuildRoot() {
                 Toggle("Invisibility", "Hides your unit from everyone, including yourself.", &g_feat.invisible),
             }),
             List("Weapons", {
+                Action("Fill All Ammo", "Refills your loaded magazines and adds 3 spares for each weapon.", SelfFillAllAmmo),
                 Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
                 Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
                 Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
@@ -123,10 +134,69 @@ static Node BuildRoot() {
                     Slider("Missile Speed", "Launch speed in m/s.", &g_feat.missileSpeed, 50.0f, 400.0f, 10.0f),
                 }),
             }),
+            List("Stealth", {
+                Toggle("Quiet Shots",   "For 2 s after you fire, enemies within 1 km that haven't clearly seen you forget where you are.", &g_feat.quietShots),
+                Toggle("Spotted Alert", "Tells you when an enemy group notices you.", &g_feat.spottedAlert),
+            }),
+            List("Night Vision", {
+                Toggle("Hamon NVGs",    "Puts on the grey ENVG-II (all thermal palettes with Hamon's config loaded). Your own goggles come back when off.", &g_feat.hamonNvg),
+                Select("NV Colour",     "Tint for night vision on any goggles (needs ACE).", &g_feat.nvColour, kNvOpts, 10),
+                Toggle("Perfect Image", "As clear as ACE night vision gets: no grain, blur or fog (needs ACE).", &g_feat.nvPerfect),
+            }),
+            List("Bodyguards", {
+                Slider("Count", "How many to spawn.", &g_feat.bgCount, 1.0f, 8.0f, 1.0f),
+                Action("Spawn", "Spawns bodyguards in your group, wearing your loadout.", SelfBgSpawn),
+                Toggle("Immortality", "Applies to current and future bodyguards.", &g_feat.bgGod),
+                Action("Teleport To Me", "", SelfBgTeleport),
+                Action("Delete All Bodyguards", "", SelfBgDelete),
+            }),
+            List("Squad", {
+                Action("Recruit Crosshair AI", "Adds the AI soldier you're looking at to your group.", SelfSquadRecruitCrosshair),
+                Action("Recruit Nearest Friendly AI", "The closest friendly AI within 200 m that isn't in your group.", SelfSquadRecruitNearest),
+                Action("Dismiss Crosshair AI", "", SelfSquadDismissCrosshair),
+                Action("Dismiss All AI", "Moves every AI in your group into a group of their own.", SelfSquadDismissAll),
+                Select("Role", "", &g_feat.squadRole, kRoleOpts, 5),
+                Action("Spawn Soldier", "Spawns a vanilla soldier of your side in that role, in your group.", SelfSquadSpawn),
+                Toggle("Squad Immortality", "AI in your group can't be damaged, including ones that join later.", &g_feat.squadGod),
+                Toggle("Squad Infinite Ammo", "Tops up your AI's ammo every 5 seconds.", &g_feat.squadAmmo),
+                Action("Heal Squad", "", SelfSquadHeal),
+                Action("Bring Squad To Me", "Teleports your AI (on foot) next to you.", SelfSquadBring),
+                Action("Control Crosshair AI", "Take direct control of the AI you're looking at (or a vehicle's commander).", SelfPossessCrosshair),
+                Action("Return To My Body", "", SelfPossessReturn),
+                Toggle("Protect My Body While Away", "Your own unit can't be damaged while you control an AI.", &g_feat.possessProtect),
+            }),
+            List("Team", {
+                Action("Ping Crosshair", "Marks what you're aiming at on the map for 60 s and says it in side chat.", SelfTeamPing),
+                Action("Clear My Pings", "", SelfTeamClearPings),
+                Action("Revive & Heal Everyone", "Wakes up and heals every player and your AI squad.", SelfTeamReviveAll),
+            }),
+            List("Loot & Loadout", {
+                Slider("Loot Radius", "Metres around you that mass loot reaches.", &g_feat.lootRadius, 10.0f, 5000.0f, 50.0f),
+                Toggle("Take Clothing Too", "Also takes uniforms, vests, headgear, goggles and backpacks.", &g_feat.lootClothing),
+                Action("Loot Into Backpack", "Takes everything from bodies and dropped gear near you (gives you a Carryall if needed).", SelfLootBackpack),
+                Action("Loot Into Vehicle", "Same, into the vehicle you're in (or your last one, or the one you're looking at).", SelfLootVehicle),
+                Action("Loot Into New Crate", "Same, into a new supply crate in front of you.", SelfLootCrate),
+                List("Load Preset", {
+                    Action("Load Preset 1", "", ActPresetLoad<0>), Action("Load Preset 2", "", ActPresetLoad<1>),
+                    Action("Load Preset 3", "", ActPresetLoad<2>), Action("Load Preset 4", "", ActPresetLoad<3>),
+                    Action("Load Preset 5", "", ActPresetLoad<4>),
+                }),
+                List("Save Current Loadout To", {
+                    Action("Preset 1", "", ActPresetSave<0>), Action("Preset 2", "", ActPresetSave<1>),
+                    Action("Preset 3", "", ActPresetSave<2>), Action("Preset 4", "", ActPresetSave<3>),
+                    Action("Preset 5", "", ActPresetSave<4>),
+                }),
+                Toggle("Keep Loadout After Respawn", "You respawn with whatever you had when you died.", &g_feat.keepLoadout),
+                Toggle("Death Marker", "Marks where you last died on your map (only you see it).", &g_feat.deathMarker),
+                Action("Restore Death Loadout", "Puts your loadout back to what you had when you last died.", SelfRestoreDeathLoadout),
+                Select("Crate", "", &g_feat.crateType, kCrateOpts, 4),
+                Action("Spawn Crate", "Spawns the chosen crate in front of you.", SelfSpawnCrate),
+            }),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),
             Action("Refill Health",      "Fully heals you.",                      ActHeal),
             Toggle("Infinite Stamina",   "Never get tired.",                      &g_feat.stamina),
+            Toggle("No G-Force Effects", "No G blackout/redout (ACE) and no camera shake while flying.", &g_feat.noG),
             Toggle("Ignored By Enemies", "Enemy AI won't target you (captive).",  &g_feat.captive),
             Action("Suicide",            "Kills your unit.",                      ActSuicide),
         }),
@@ -321,7 +391,10 @@ void OverlayPollKeys(bool focused) {
 }
 
 static const char* RowValue(const Node& r, char* buf, size_t n) {
-    if (r.kind == Kind::Slider) { snprintf(buf, n, "< %.1f >", r.f ? *r.f : 0.0f); return buf; }
+    if (r.kind == Kind::Slider) {
+        snprintf(buf, n, r.fstep >= 1.0f ? "< %.0f >" : "< %.1f >", r.f ? *r.f : 0.0f);
+        return buf;
+    }
     if (r.kind == Kind::Info)   return r.info ? r.info() : "";
     if (r.kind == Kind::Select && r.iv && r.opts && r.optCount > 0) {
         int i = *r.iv < 0 ? 0 : (*r.iv >= r.optCount ? r.optCount - 1 : *r.iv);
@@ -402,6 +475,46 @@ static void DrawMenu() {
 
 }
 
+// ---- notifications (Hamon fn_notify: Stand-style toast, top-left, 4 s) ----
+struct Toast { std::string text; ULONGLONG until; };
+static std::vector<Toast> s_toasts;
+
+void Notify(const char* fmt, ...) {
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    Log("notify: %s", buf);
+    s_toasts.push_back({buf, GetTickCount64() + 4000});
+    if (s_toasts.size() > 5) s_toasts.erase(s_toasts.begin());
+}
+
+void OverlayClose() { if (s_visible) SetVisible(false); }
+
+static void DrawToasts() {
+    using namespace design;
+    ULONGLONG now = GetTickCount64();
+    s_toasts.erase(std::remove_if(s_toasts.begin(), s_toasts.end(), [&](const Toast& t) { return now >= t.until; }),
+                   s_toasts.end());
+    if (s_toasts.empty()) return;
+    ImGuiIO& io = ImGui::GetIO();
+    float s = io.DisplaySize.y / 1080.0f;
+    float w = 340 * s, h = 64 * s, x = 20 * s;
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+    for (size_t i = 0; i < s_toasts.size(); ++i) {
+        const Toast& t = s_toasts[i];
+        float left = static_cast<float>(t.until - now) / 500.0f;     // fade over the last 0.5 s
+        float a = left < 1.0f ? left : 1.0f;
+        float y = 20 * s + static_cast<float>(i) * 72 * s;
+        auto alpha = [&](ImU32 c, float k) { return (c & 0x00FFFFFF) | (static_cast<ImU32>(((c >> 24) & 0xFF) * k) << 24); };
+        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), alpha(IM_COL32(0, 0, 0, 190), a));
+        dl->AddRectFilled(ImVec2(x - 4 * s, y), ImVec2(x, y + h), alpha(ACCENT, a));
+        dl->AddText(s_font, 18 * s, ImVec2(x + 10 * s, y + 6 * s), alpha(TEXT_SEL, a), "Hamon");
+        dl->AddText(s_font, 16 * s, ImVec2(x + 10 * s, y + 32 * s), alpha(TEXT, a), t.text.c_str(), nullptr, w - 20 * s);
+    }
+}
+
 // Top-down radar: player at centre, north up, a dot per unit from its east/north offset.
 static void DrawRadar() {
     using namespace design;
@@ -436,12 +549,13 @@ bool OverlayVisible() { return s_visible; }
 
 void OverlayRender(IDXGISwapChain* sc) {
     if (!s_init && !Init(sc)) return;
-    if (!s_visible && !s_radar) return;
+    if (!s_visible && !s_radar && s_toasts.empty()) return;
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
     if (s_radar) DrawRadar();
+    DrawToasts();
     if (s_visible) DrawMenu();
     ImGui::Render();
 

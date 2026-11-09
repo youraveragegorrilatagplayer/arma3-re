@@ -19,6 +19,25 @@ struct FeatureState {
     bool  infAmmo   = false;   // Infinite Ammo    -> setAmmo [currentMuzzle, big] each frame
     int   missileType  = 0;    // Launch Missile ammo: 0 Titan, 1 Scalpel, 2 DAGR, 3 Macer
     float missileSpeed = 180.0f; // Launch Missile speed (m/s), 50..400
+
+    // The rest of Self (self_more.cpp)
+    bool  noG          = false;  // No G-Force Effects: ACE_GForceCoef + no cam shake while flying
+    float bgCount      = 2.0f;   // Bodyguards: how many to spawn, 1..8
+    bool  bgGod        = false;  // Bodyguards: immortal
+    int   squadRole    = 0;      // Squad: Rifleman, Medic, Anti-Tank, Machine Gunner, Anti-Air
+    bool  squadGod     = false;  // Squad Immortality
+    bool  squadAmmo    = false;  // Squad Infinite Ammo (every 5 s)
+    bool  possessProtect = true; // Protect My Body While Away (controlling an AI)
+    float lootRadius   = 50.0f;  // Loot Radius, 10..5000 m
+    bool  lootClothing = false;  // Take Clothing Too
+    bool  keepLoadout  = false;  // Keep Loadout After Respawn
+    bool  deathMarker  = false;  // Death Marker
+    int   crateType    = 0;      // Supply crate: Ammo, Medical, Explosives, Launchers
+    bool  quietShots   = false;  // Stealth: enemies forget you for 2 s after you fire
+    bool  spottedAlert = false;  // Stealth: notify when an enemy group notices you
+    bool  hamonNvg     = false;  // Night Vision: wear Hamon NVGs (grey ENVG-II)
+    int   nvColour     = 0;      // Night Vision: ACE tint (0 = goggles' own)
+    bool  nvPerfect    = false;  // Night Vision: ACE perfect image
 };
 
 extern FeatureState g_feat;
@@ -28,5 +47,9 @@ void FeaturesTick();      // once a second: re-apply (survives respawn) and auto
 bool FeaturesHeal();          // Refill Health
 bool FeaturesSuicide();       // Suicide
 bool FeaturesLaunchMissile(); // Launch a missile in the look direction
+
+// Run an engine-calling function under SEH, only in a singleplayer world. A fault disables
+// native features until the DLL is reloaded. For the other feature modules.
+bool FeaturesRun(void (*fn)(), const char* what);
 
 }  // namespace hamon

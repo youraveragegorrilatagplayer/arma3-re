@@ -7,6 +7,8 @@ namespace hamon {
 
 void OverlayPollKeys(bool focused);       // Stand's input scheme: F4/Num+ open, numpad navigation
 bool OverlayVisible();
+void OverlayClose();                       // close the menu (e.g. before taking control of an AI)
+void Notify(const char* fmt, ...);         // Stand-style toast, top-left, 4 s (Hamon's notify)
 void OverlayRender(IDXGISwapChain* sc);   // called every Present, on the game's render thread
 void OverlayShutdown();                    // after Present is unhooked and drained
 

@@ -12,7 +12,10 @@
 #include <cstdint>
 #include <initializer_list>
 #include <intrin.h>
+#include <vector>
 #include <windows.h>
+
+#include "sqf_cmds_gen.hpp"   // sqf::cmd::<command> handler RVAs for every overload
 
 namespace sqf {
 
@@ -182,22 +185,26 @@ inline World* GWorld() { return *At<World**>(rva::GWorldPtr); }
 
 // Build an ARRAY GameValue from elements. createArray -> empty array; its AutoArray lives at
 // data+0x18 ({buffer, count, capacity}); resize grows it and nils the slots; then set each
-// element's data pointer directly with a refcount bump.
-inline GameValue MakeArray(std::initializer_list<GameValue> items) {
+// element's data pointer directly with a refcount bump. Nil elements stay nil.
+inline GameValue MakeArrayN(const GameValue* items, int n) {
     GameValue arr;
     reinterpret_cast<GameValue* (*)(GameState*, GameValue*, void*)>(ModuleBase() + rva::fn_createArray)(
         State(), &arr, At<void*>(rva::g_ArrayType));
-    if (!arr.data) return arr;
+    if (!arr.data || n <= 0) return arr;
     void* autoArr = reinterpret_cast<char*>(arr.data) + 0x18;
-    reinterpret_cast<void (*)(void*, int)>(ModuleBase() + rva::fn_arrayResize)(autoArr, static_cast<int>(items.size()));
+    reinterpret_cast<void (*)(void*, int)>(ModuleBase() + rva::fn_arrayResize)(autoArr, n);
     GameValue* buf = *reinterpret_cast<GameValue**>(reinterpret_cast<char*>(arr.data) + 0x18);
     if (!buf) return arr;
-    int i = 0;
-    for (const GameValue& it : items) {
-        if (it.data) { buf[i].data = it.data; it.data->AddRef(); }
-        ++i;
+    for (int i = 0; i < n; ++i) {
+        if (items[i].data) { buf[i].data = items[i].data; items[i].data->AddRef(); }
     }
     return arr;
+}
+inline GameValue MakeArray(std::initializer_list<GameValue> items) {
+    return MakeArrayN(items.begin(), static_cast<int>(items.size()));
+}
+inline GameValue MakeArrayV(const std::vector<GameValue>& items) {
+    return MakeArrayN(items.data(), static_cast<int>(items.size()));
 }
 
 inline GameValue Call(uintptr_t handlerRva) {
@@ -208,6 +215,24 @@ inline GameValue Call(uintptr_t handlerRva, const GameValue& right) {
 }
 inline GameValue Call(uintptr_t handlerRva, const GameValue& left, const GameValue& right) {
     GameValue r; At<BinaryFn>(handlerRva)(&r, State(), &left, &right); return r;
+}
+
+// Short constructors, so native code reads close to the SQF it ports.
+inline GameValue S(const char* s) { return GameValue::String(s); }
+inline GameValue N(float f) { return GameValue::Number(f); }
+inline GameValue B(bool b) { return GameValue::Bool(b); }
+
+// Element i of an ARRAY (a nil value when out of range). Valid while the array lives.
+inline const GameValue& ArrAt(const GameValue& a, int i) {
+    static const GameValue nil;
+    const GameValue* e = ArrElems(a);
+    return (e && i >= 0 && i < ArrCount(a)) ? e[i] : nil;
+}
+
+// Raw entity behind an OBJECT value (nullptr for objNull); compares object identity.
+inline void* Entity(const GameValue& obj) {
+    if (!obj.data) return nullptr;
+    return reinterpret_cast<void* (*)(const GameValue*)>(ModuleBase() + rva::fn_entityFromValue)(&obj);
 }
 
 // Singleplayer gate: false whenever there is no world yet or the session is multiplayer.

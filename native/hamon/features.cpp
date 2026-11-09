@@ -5,6 +5,7 @@
 
 #include "sqf_abi.hpp"
 #include "overlay.hpp"   // SpActive
+#include "self_more.hpp" // SelfPossessing, SelfMoreTick
 #include "log.hpp"
 
 namespace hamon {
@@ -75,7 +76,7 @@ __declspec(noinline) void ApplyUnsafe() {
     // frame allowDamage true, which reliably makes you killable again.
     // Levitation also blocks damage (Hamon: CBA blockDamage "hamon_lev").
     static bool immortalTouched = false;
-    bool blockDamage = f.immortal || f.levitate;
+    bool blockDamage = f.immortal || f.levitate || (f.possessProtect && SelfPossessing());
     if (blockDamage) immortalTouched = true;
     if (immortalTouched) Call(rva::b_allowDamage, p, GameValue::Bool(!blockDamage));
     s_applied.immortal = f.immortal;
@@ -182,7 +183,11 @@ bool Run(void (*fn)(), const char* what) {
 }  // namespace
 
 void FeaturesApply()   { Run(ApplyUnsafe, "feature apply"); }
-void FeaturesTick()    { Run(ApplyUnsafe, "feature tick"); }
+void FeaturesTick()    {
+    SelfMoreTick();                       // before ApplyUnsafe: shot detection reads ammo first
+    Run(ApplyUnsafe, "feature tick");
+}
+bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
 bool FeaturesHeal()    { return Run(HealUnsafe, "Refill Health"); }
 bool FeaturesSuicide() { return Run(SuicideUnsafe, "Suicide"); }
 bool FeaturesLaunchMissile() { return Run(LaunchMissileUnsafe, "Launch Missile"); }

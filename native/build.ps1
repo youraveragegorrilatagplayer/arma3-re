@@ -29,7 +29,7 @@ $relaxedSrc = @(
 $relaxed = "cl /c $std /W1 /DIMGUI_IMPL_WIN32_DISABLE_GAMEPAD $incImgui " + ($relaxedSrc -join " ")
 
 # Strict group: our core. /W4 /WX.
-$strictSrc = @("$here\hamon\dllmain.cpp", "$here\hamon\log.cpp", "$here\hamon\present_hook.cpp", "$here\hamon\features.cpp") |
+$strictSrc = @("$here\hamon\dllmain.cpp", "$here\hamon\log.cpp", "$here\hamon\present_hook.cpp", "$here\hamon\features.cpp", "$here\hamon\self_more.cpp") |
     ForEach-Object { "`"$_`"" }
 $strict = "cl /c $std /W4 /WX $incOurs " + ($strictSrc -join " ")
 
