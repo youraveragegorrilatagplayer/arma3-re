@@ -27,7 +27,7 @@ struct V {
     std::vector<VehEntry> catalog;
     bool catalogBuilt = false;
 
-    std::vector<GameValue> spawned, godVehicles, hiddenVehicles, spawnedGod;
+    std::vector<GameValue> spawned, godVehicles, hiddenVehicles;
     GameValue lastSpawned, lastVehicle, saved;
     std::vector<std::string> markers;
 
@@ -42,7 +42,7 @@ struct V {
     ULONGLONG cmNext = 0, cmBusyUntil = 0, spoofAt = 0;
 
     bool prevGod = false, prevHidden = false, prevMarkers = false;
-    ULONGLONG godNext = 0, fuelNext = 0, repairNext = 0, ammoNext = 0, flipNext = 0, markerNext = 0, threatNext = 0, trackNext = 0, wreckNext = 0, hideNext = 0, spawnGodNext = 0;
+    ULONGLONG godNext = 0, fuelNext = 0, repairNext = 0, ammoNext = 0, flipNext = 0, markerNext = 0, threatNext = 0, trackNext = 0;
 };
 V& Vx() { static V* v = new V(); return *v; }
 
@@ -172,7 +172,7 @@ void SpawnUnsafe() {
     s.lastVehicle = veh;
     s.spawned.push_back(veh);
 
-    if (g_feat.spIndestructible) { Call(c::b_allowDamage, veh, B(false)); s.spawnedGod.push_back(veh); }
+    if (g_feat.spIndestructible) Call(c::b_allowDamage, veh, B(false));
     if (isUav) Call(c::u_createVehicleCrew__OBJECT, veh);
     bool isStatic = ent.cat == kStatic;
     if (g_feat.spInside && !isUav &&
@@ -532,14 +532,6 @@ void TickUnsafe() {
     bool inVeh = !IsNullObj(veh);
     if (inVeh && now >= s.trackNext) { s.trackNext = now + 1000; s.lastVehicle = veh; }
 
-    // Alive inside a destroyed vehicle (damage was blocked when it blew up, or a mod spared
-    // the crew): get out instead of sitting in the wreck.
-    if (inVeh && !Alive(veh) && Alive(p) && now >= s.wreckNext) {
-        s.wreckNext = now + 500;
-        Call(c::u_moveOut__OBJECT, p);
-        Notify("Your vehicle was destroyed: you're out.");
-    }
-
     // Indestructible: the vehicle you're in, re-asserted every second (mods can reset it).
     if (g_feat.vehGod) {
         if (inVeh && (now >= s.godNext || !InList(s.godVehicles, veh))) {
@@ -555,23 +547,15 @@ void TickUnsafe() {
 
     // Invisibility (Hamon: CBA setHidden).
     if (g_feat.vehInvisible) {
-        if (inVeh && (now >= s.hideNext || !InList(s.hiddenVehicles, veh))) {   // re-asserted every second
-            s.hideNext = now + 1000;
-            if (!Call(c::u_isObjectHidden__OBJECT, veh).AsBool()) Call(c::b_hideObjectGlobal, veh, B(true));
-            if (!InList(s.hiddenVehicles, veh)) s.hiddenVehicles.push_back(veh);
+        if (inVeh && !InList(s.hiddenVehicles, veh)) {
+            Call(c::b_hideObjectGlobal, veh, B(true));
+            s.hiddenVehicles.push_back(veh);
         }
     } else if (s.prevHidden) {
         for (const GameValue& v : s.hiddenVehicles) if (!IsNullObj(v)) Call(c::b_hideObjectGlobal, v, B(false));
         s.hiddenVehicles.clear();
     }
     s.prevHidden = g_feat.vehInvisible;
-
-    // Spawned-indestructible vehicles stay that way (other mods can reset allowDamage).
-    if (now >= s.spawnGodNext) {
-        s.spawnGodNext = now + 2000;
-        Prune(s.spawnedGod);
-        for (const GameValue& v : s.spawnedGod) if (Alive(v)) Call(c::b_allowDamage, v, B(false));
-    }
 
     if (inVeh) {
         if (g_feat.vehFuel && now >= s.fuelNext) {

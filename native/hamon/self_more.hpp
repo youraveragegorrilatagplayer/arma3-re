@@ -36,8 +36,5 @@ void SelfPresetLoad(int slot);   // 0..4
 void SelfPresetSave(int slot);   // 0..4
 void SelfRestoreDeathLoadout();
 void SelfSpawnCrate();
-void SelfArsenal();          // ACE Arsenal (or BIS Virtual Arsenal), every item
-void SelfFactionArsenal();   // Antistasi's faction arsenal, from anywhere
-void SelfLootArsenal();      // mass loot straight into Antistasi's faction arsenal
 
 }  // namespace hamon

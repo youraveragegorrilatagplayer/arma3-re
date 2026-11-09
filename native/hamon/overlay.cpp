@@ -24,7 +24,6 @@
 #include "features.hpp"
 #include "self_more.hpp"
 #include "vehicle.hpp"
-#include "esp.hpp"
 #include "log.hpp"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
@@ -100,15 +99,11 @@ static bool  s_radar      = false;
 static float s_radarRange = 200.0f;   // metres to the radar edge
 
 static const char* const kMissileOpts[] = {"Titan AT", "Scalpel", "DAGR", "Macer"};
-static const char* const kExplosionOpts[] = {"Small", "Large", "Grenade", "Bomb"};
-static const char* const kOhkOpts[]       = {"Infantry", "Vehicles", "Everything"};
-static const char* const kSwapOpts[]      = {"30mm HE", "30mm APFSDS", "120mm HE", "120mm APFSDS", "40mm Grenade", "Bomb (GBU-12)"};
 static const char* const kRoleOpts[]    = {"Rifleman", "Medic", "Anti-Tank", "Machine Gunner", "Anti-Air"};
-static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers", "Arsenal Crate"};
+static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers"};
 static const char* const kNvOpts[]      = {"Goggles' Own", "Green", "White Phosphor", "Black & White", "Amber",
                                            "Red", "Blue", "Cyan", "Purple", "Pink"};
 
-template <int I> static const char* InfoDmg() { return SpActive() ? FeaturesDamageDiag(I) : "-"; }
 template <int I> static void ActPresetLoad() { SelfPresetLoad(I); }
 template <int I> static void ActPresetSave() { SelfPresetSave(I); }
 
@@ -263,7 +258,6 @@ static Node BuildRoot() {
                 Slider("Super Run", "Animation speed multiplier for your unit. 1.0 is normal.", &g_feat.superRun, 1.0f, 3.0f, 0.1f),
             }),
             List("Appearance", {
-                Action("Open Arsenal", "Full arsenal with every item from your loaded mods (ACE Arsenal when ACE is loaded).", SelfArsenal),
                 Toggle("Invisibility", "Hides your unit from everyone, including yourself.", &g_feat.invisible),
             }),
             List("Weapons", {
@@ -271,18 +265,6 @@ static Node BuildRoot() {
                 Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
                 Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
                 Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
-                Toggle("Explosive Hits", "Your bullets explode where they land.", &g_feat.explosive),
-                Select("Explosion Type", "", &g_feat.explosionType, kExplosionOpts, 4),
-                Toggle("Rapid Fire", "No delay between shots on foot (vehicle weapons: Vehicle > Instant Reload).", &g_feat.rapidFire),
-                Toggle("Flat Ballistics", "Your bullets fly dead straight at full speed: no drop, no slowdown.", &g_feat.flat),
-                Divider("One-Hit Kill"),
-                Toggle("One-Hit Kill", "Whatever your bullets hit dies or is destroyed. Never affects players or vehicles with players inside.", &g_feat.ohk),
-                Select("One-Hit Kill Targets", "Everything also flattens buildings, walls and trees you shoot.", &g_feat.ohkMode, kOhkOpts, 3),
-                Divider("Ammo Swap"),
-                Toggle("Ammo Swap", "Replaces every shot you fire on foot with the ammo below. Careful up close with the big stuff.", &g_feat.ammoSwap),
-                Select("Swap To", "", &g_feat.swapType, kSwapOpts, 6),
-                Divider("Other"),
-                Toggle("Teleport Gun", "Teleports you to wherever your shots land.", &g_feat.tpGun),
                 List("Guided Missile", {
                     Action("Launch Missile", "Spawn the selected missile and fire it where you look (closes the menu).", ActMissile),
                     Select("Missile Type", "", &g_feat.missileType, kMissileOpts, 4),
@@ -331,7 +313,6 @@ static Node BuildRoot() {
                 Action("Loot Into Backpack", "Takes everything from bodies and dropped gear near you (gives you a Carryall if needed).", SelfLootBackpack),
                 Action("Loot Into Vehicle", "Same, into the vehicle you're in (or your last one, or the one you're looking at).", SelfLootVehicle),
                 Action("Loot Into New Crate", "Same, into a new supply crate in front of you.", SelfLootCrate),
-                Action("Loot Into Arsenal", "Same, straight into Antistasi's faction arsenal through Antistasi's own transfer.", SelfLootArsenal),
                 List("Load Preset", {
                     Action("Load Preset 1", "", ActPresetLoad<0>), Action("Load Preset 2", "", ActPresetLoad<1>),
                     Action("Load Preset 3", "", ActPresetLoad<2>), Action("Load Preset 4", "", ActPresetLoad<3>),
@@ -345,11 +326,9 @@ static Node BuildRoot() {
                 Toggle("Keep Loadout After Respawn", "You respawn with whatever you had when you died.", &g_feat.keepLoadout),
                 Toggle("Death Marker", "Marks where you last died on your map (only you see it).", &g_feat.deathMarker),
                 Action("Restore Death Loadout", "Puts your loadout back to what you had when you last died.", SelfRestoreDeathLoadout),
-                Select("Crate", "Arsenal Crate: a crate with the full arsenal on it (ACE or BIS).", &g_feat.crateType, kCrateOpts, 5),
+                Select("Crate", "", &g_feat.crateType, kCrateOpts, 4),
                 Action("Spawn Crate", "Spawns the chosen crate in front of you.", SelfSpawnCrate),
             }),
-            Action("Arsenal",            "Full arsenal with every item from your loaded mods (ACE Arsenal when ACE is loaded).", SelfArsenal),
-            Action("Faction Arsenal",    "Opens Antistasi's faction arsenal from anywhere (only unlocked items, like at HQ).", SelfFactionArsenal),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),
             Action("Refill Health",      "Fully heals you.",                      ActHeal),
@@ -360,21 +339,11 @@ static Node BuildRoot() {
         }),
         BuildVehicle(),
         List("World", {
-            Toggle("Enemy ESP", "A dot over every enemy in range, through walls. Allies, civilians and captives are left out.", &g_feat.espEnemies),
-            Slider("ESP Range", "Metres.", &g_feat.espRange, 100.0f, 3000.0f, 100.0f),
             Toggle("Unit Radar", "Top-down radar of every unit, read from memory.", &s_radar),
             Slider("Radar Range", "Metres shown to the radar edge.", &s_radarRange, 50.0f, 1000.0f, 50.0f),
         }),
         List("Game",    {Info("(fn_tabgame.sqf)",    "Not ported yet.", nullptr)}),
         List("Debug", {
-            Action("Restart Native Features", "After an error stopped them (the header says so). Check hamon.log for what failed.", FeaturesRestart),
-            List("Damage", {
-                Info("Engine allows damage", "isDamageAllowed player.", InfoDmg<0>),
-                Info("ACE allows damage", "ace_medical_allowDamage on your unit; ACE ignores every hit while it's false.", InfoDmg<1>),
-                Info("Blocked by", "Native features currently blocking your damage.", InfoDmg<2>),
-                Info("State", "", InfoDmg<3>),
-                Action("Write Damage State To Log", "Every damage/medical/status variable on your unit, into hamon.log.", FeaturesLogDamageState),
-            }),
             List("Via command handlers", {
                 Info("time",          "Mission time.",   InfoTime),
                 Info("diag_tickTime", "Engine tick.",    InfoTick),
@@ -648,7 +617,6 @@ static void DrawMenu() {
     dl->AddRectFilled(ImVec2(ox, oy), ImVec2(ox + menuW, oy + hdrH), ACCENT);
     std::string path = "HAMON";
     for (const Frame& f : s_nav) { path += " / "; path += f.list->name; }
-    if (FeaturesStopped()) path += "   [FEATURES STOPPED: Debug > Restart]";
     Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, path.c_str());
     char cnt[24]; snprintf(cnt, sizeof cnt, "%d/%d", n ? fr.cursor + 1 : 0, n);
     TextR(dl, fHdr, ox + menuW - 6 * s, oy + vcentre(hdrH, fHdr), TEXT_SEL, cnt);
@@ -765,38 +733,15 @@ static void DrawRadar() {
     dl->AddText(s_font, 14.0f * s, ImVec2(cx - r, cy + r + 2 * s), TEXT_DIM, lbl);
 }
 
-// Enemy ESP: a red dot over each hostile unit's head, distance underneath.
-static void DrawEsp() {
-    using namespace design;
-    const std::vector<EspDot>& dots = EspDots();
-    if (dots.empty()) return;
-    ImGuiIO& io = ImGui::GetIO();
-    float W = io.DisplaySize.x, H = io.DisplaySize.y, s = H / 1080.0f;
-    ImDrawList* dl = ImGui::GetForegroundDrawList();
-    for (const EspDot& d : dots) {
-        ImVec2 c(d.nx * W, d.ny * H);
-        float r = (d.dist < 100.0f ? 5.0f : 4.0f) * s;
-        dl->AddCircleFilled(c, r + 1.5f * s, IM_COL32(0, 0, 0, 170));
-        dl->AddCircleFilled(c, r, IM_COL32(255, 40, 40, 255));
-        char t[16];
-        snprintf(t, sizeof t, "%.0fm", d.dist);
-        float fs = 13.0f * s;
-        ImVec2 ts = s_font->CalcTextSizeA(fs, FLT_MAX, 0, t);
-        dl->AddText(s_font, fs, ImVec2(c.x - ts.x * 0.5f + 1, c.y + r + 2 * s + 1), IM_COL32(0, 0, 0, 200), t);
-        dl->AddText(s_font, fs, ImVec2(c.x - ts.x * 0.5f, c.y + r + 2 * s), IM_COL32(255, 210, 210, 255), t);
-    }
-}
-
 bool OverlayVisible() { return s_visible; }
 
 void OverlayRender(IDXGISwapChain* sc) {
     if (!s_init && !Init(sc)) return;
-    if (!s_visible && !s_radar && s_toasts.empty() && EspDots().empty()) return;
+    if (!s_visible && !s_radar && s_toasts.empty()) return;
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
-    DrawEsp();
     if (s_radar) DrawRadar();
     DrawToasts();
     if (s_visible) DrawMenu();

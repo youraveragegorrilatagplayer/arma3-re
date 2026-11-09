@@ -32,27 +32,12 @@ struct FeatureState {
     bool  lootClothing = false;  // Take Clothing Too
     bool  keepLoadout  = false;  // Keep Loadout After Respawn
     bool  deathMarker  = false;  // Death Marker
-    int   crateType    = 0;      // Supply crate: Ammo, Medical, Explosives, Launchers, Arsenal Crate
+    int   crateType    = 0;      // Supply crate: Ammo, Medical, Explosives, Launchers
     bool  quietShots   = false;  // Stealth: enemies forget you for 2 s after you fire
     bool  spottedAlert = false;  // Stealth: notify when an enemy group notices you
     bool  hamonNvg     = false;  // Night Vision: wear Hamon NVGs (grey ENVG-II)
     int   nvColour     = 0;      // Night Vision: ACE tint (0 = goggles' own)
     bool  nvPerfect    = false;  // Night Vision: ACE perfect image
-
-    // World (esp.cpp)
-    bool  espEnemies    = false; // Enemy ESP: dot over hostile units
-    float espRange      = 1000.0f; // metres, 100..3000
-
-    // Shot features (weapons.cpp)
-    bool  explosive     = false; // Explosive Hits
-    int   explosionType = 0;     // Small, Large, Grenade, Bomb
-    bool  rapidFire     = false; // Rapid Fire (on foot)
-    bool  flat          = false; // Flat Ballistics: bullets keep heading and speed for 4 s
-    bool  ohk           = false; // One-Hit Kill
-    int   ohkMode       = 0;     // Infantry, Vehicles, Everything
-    bool  ammoSwap      = false; // Ammo Swap (on foot)
-    int   swapType      = 0;     // index into the Swap To list
-    bool  tpGun         = false; // Teleport Gun
 
     // Vehicle (vehicle.cpp)
     bool  vehGod        = false; // Indestructible: allowDamage false on the vehicle you're in
@@ -87,12 +72,5 @@ bool FeaturesLaunchMissile(); // Launch a missile in the look direction
 // Run an engine-calling function under SEH, only in a singleplayer world. A fault disables
 // native features until the DLL is reloaded. For the other feature modules.
 bool FeaturesRun(void (*fn)(), const char* what);
-bool FeaturesStopped();   // a fault stopped every feature (shown in the menu header)
-void FeaturesRestart();   // clear that after a fault (Debug > Restart Native Features)
-
-// Debug > Damage: 0 engine isDamageAllowed, 1 ACE ace_medical_allowDamage, 2 native features
-// blocking damage, 3 hidden/captive. FeaturesLogDamageState dumps the unit's related variables.
-const char* FeaturesDamageDiag(int line);
-void FeaturesLogDamageState();
 
 }  // namespace hamon

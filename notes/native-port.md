@@ -143,11 +143,8 @@ Gaps and differences:
 - Healing is `setDamage 0`; with ACE medical loaded, wounds need ACE's own full heal (an SQF
   function, so backstop territory).
 - Looted backpacks keep their class (Hamon strips presets with `BIS_fnc_basicBackpack`).
-- Arsenal (added 2026-11-09): Self > Arsenal / Appearance > Open Arsenal (`ace_arsenal_fnc_openBox`,
-  else `["Open", [true]] spawn BIS_fnc_arsenal`), Self > Faction Arsenal (`JN_fnc_arsenal_handleAction`),
-  the Arsenal Crate option (`ace_arsenal_fnc_initBox`, else BIS "AmmoboxInit"), and Loot & Loadout >
-  Loot Into Arsenal (`A3A_fnc_empty`). All through `eu::CallModFn` / `eu::SpawnModFn`.
-- Not ported: Team's map-click items and Give Loadout Preset (map click handler; other players), Loot Into Arsenal
+- Not ported: the Arsenal crate and Arsenal actions (BIS/ACE/Antistasi UI functions), Team's
+  map-click items and Give Loadout Preset (map click handler; other players), Loot Into Arsenal
   (Antistasi), ACE cargo sizing of crates, ACE `refreshGoggleType` (the original NV tint is
   restored from saved values instead).
 - Hamon NVGs' extra thermal palettes come from Hamon's config patch, so they need the Hamon
@@ -175,54 +172,6 @@ Gaps and differences:
 - Instant Reload sets `setWeaponReloadingTime 0` every frame for your seat's weapons.
 - Not ported: Search (needs a text prompt), Vehicle Mouse Aim, Paradrop All Cargo (ACE and
   Antistasi SQF functions), Antistasi vehicle registration on spawn.
-
-### Shot features (`hamon/weapons.cpp`)
-
-Explosive Hits, Rapid Fire, Flat Ballistics, One-Hit Kill, Ammo Swap and Teleport Gun from
-`fn_tabself.sqf`. Hamon hangs these on FiredMan; natively a shot is your current muzzle's ammo
-dropping (on foot), and the projectile is found with `nearestObjects [player, [ammo class], 60]`
-filtered by `getShotParents` (how scripts found shots before Fired passed the projectile).
-Tracked shots are followed every frame; when one disappears, `lineIntersectsSurfaces` along its
-last 0.15 s of travel gives the hit point and object. If no projectile is found (logged once),
-Explosive Hits / One-Hit Kill / Teleport Gun fall back to a raycast along your aim, landing after
-the estimated flight time; Flat Ballistics and Ammo Swap need the projectile.
-
-Differences: on-foot shots only (Hamon's FiredMan also covered vehicle weapons for the hit
-effects); Ammo Swap sets `setShotParents` so kills count as yours; Silent Aim's re-aiming is not
-part of this port. Rapid Fire sets the reload time to 0 every frame instead of after each shot.
-
-### ACE hooks for Self (2026-11-09)
-
-Reported: Immortality off for 15 minutes, vehicle exploded, no damage taken. Damage has two
-switches with ACE medical: the engine's `allowDamage` and ACE's `ace_medical_allowDamage` unit
-variable (ACE drops every hit while it's false; CBA/ACE `blockDamage`, which SQF Hamon's
-Immortality uses, sets it). The native code only reset the engine one. Now:
-- Immortality (and Levitation, Protect My Body, bodyguard/squad immortality) set both switches
-  (`eu::SetDamageAllowed`), re-asserted every frame once used.
-- Turning it off, and every new player unit, calls CBA's own `CBA_fnc_setStatusEffect` to clear
-  SQF Hamon's `hamon_god` / `hamon_lev` / `hamon_possess` damage blocks.
-- Refill Health, Auto Heal (once a second; hurt = damage, ACE blood < 6, pain or unconscious),
-  squad heal and revive call ACE's `ace_medical_treatment_fnc_fullHealLocal`.
-- Infinite Stamina holds ACE Advanced Fatigue's reserves full (Hamon's five variables).
-- Mod functions are called through the engine's `call` handler with the function's CODE value
-  from missionNamespace (`eu::CallModFn`): the mod's own code, no script text of ours.
-- Debug > Damage shows both switches, native blockers, hidden/captive, and can dump every
-  damage/medical/status variable on your unit to hamon.log.
-- Vehicle tick moves you out of a destroyed vehicle you're still alive in.
-
-Unconfirmed: that the reported case was the ACE switch. The Debug > Damage page settles it.
-
-### Infinite Ammo in vehicles, staying in line, Enemy ESP (2026-11-09)
-
-- Infinite Ammo only ever refilled `currentMuzzle player` (your infantry weapon), so vehicle and
-  static guns ran dry. On foot it now tops the magazine up to its config `count` (Hamon's logic);
-  in any vehicle it runs `setVehicleAmmo 1` every 250 ms.
-- Vehicle Invisibility re-asserts every second; spawned-indestructible vehicles every 2 s.
-- A fault in any engine call stops all native features (unchanged), but now says so: a toast,
-  "[FEATURES STOPPED]" in the menu header, and Debug > Restart Native Features.
-- World > Enemy ESP (`hamon/esp.cpp`): every 500 ms, `allUnits` filtered to hostile units in
-  range (alive, not captive, `getFriend` < 0.6 from your side); every frame each one's `eyePos` ->
-  `worldToScreen`, mapped through the safe zone to the full view, drawn as a red dot with distance.
 
 ### Self features
 

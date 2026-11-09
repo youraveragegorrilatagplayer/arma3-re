@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "sqf_abi.hpp"
-#include "engine_util.hpp"
 #include "features.hpp"
 #include "overlay.hpp"   // Notify, OverlayClose
 #include "log.hpp"
@@ -29,7 +28,6 @@ using sqf::N;
 using sqf::B;
 namespace c = sqf::cmd;
 namespace rva = sqf::rva;
-namespace eu = hamon::eu;
 
 // ---- state (heap, never freed: no engine calls from static destructors at unload) ----
 
@@ -96,8 +94,8 @@ void SetVarNs(const GameValue& ns, const char* n, const GameValue& v) {
     Call(c::b_setVariable__NAMESPACE__ARRAY, ns, MakeArray({S(n), v}));
 }
 bool HasACE() { return !GetVarNs(Mission(), "ace_medical_treatment_fnc_fullHealLocal").IsNil(); }
-void Heal(const GameValue& u) { eu::HealUnit(u); }                     // + ACE full heal when loaded
-void AllowDamage(const GameValue& u, bool allow) { eu::SetDamageAllowed(u, allow); }   // engine + ACE switch
+void Heal(const GameValue& u) { Call(c::b_setDamage, u, N(0.0f)); }   // ACE wounds: needs ACE's own heal
+void AllowDamage(const GameValue& u, bool allow) { Call(c::b_allowDamage, u, B(allow)); }
 void TeleportNearMe(const GameValue& u, float d) {
     Call(c::b_setPosASL, u, Call(c::u_AGLToASL, RelPos(d, Rand(360.0f))));
 }
@@ -167,8 +165,6 @@ GameValue MyVehicle() {
     Notify("No vehicle: get in one, or look at one.");
     return GameValue();
 }
-
-void ArsenalCrateUnsafe();   // Arsenal section, below
 
 // ---- Weapons: Fill All Ammo ----
 
@@ -535,7 +531,6 @@ void RestoreDeathLoadoutUnsafe() {
 void SpawnCrateUnsafe() {
     static const char* kName[] = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers"};
     int t = g_feat.crateType;
-    if (t == 4) { ArsenalCrateUnsafe(); return; }
     if (t < 0 || t > 3) t = 0;
     GameValue p = Player();
     if (t == 0) {
@@ -565,41 +560,6 @@ void SpawnCrateUnsafe() {
         SpawnCrateAt(t == 2 ? "Box_NATO_AmmoOrd_F" : "Box_NATO_WpsLaunch_F");
     }
     Notify("Spawned: %s.", kName[t]);
-}
-
-// ---- Arsenal (HMN_fnc_openArsenal, the Arsenal crate, Loot Into Arsenal) ----
-// The arsenals are the mods' own UI, opened through their own functions.
-
-void ArsenalOpenUnsafe() {
-    OverlayClose();
-    GameValue p = Player();
-    if (eu::CallModFn("ace_arsenal_fnc_openBox", MakeArray({p, p, B(true)}))) return;   // ACE Arsenal, everything
-    if (!eu::SpawnModFn("BIS_fnc_arsenal", MakeArray({S("Open"), MakeArray({B(true)})})))
-        Notify("No arsenal available (neither ACE Arsenal nor BIS_fnc_arsenal is loaded).");
-}
-
-void ArsenalFactionUnsafe() {
-    if (!eu::HasModFn("JN_fnc_arsenal_handleAction")) { Notify("Antistasi's faction arsenal isn't running."); return; }
-    OverlayClose();
-    eu::CallModFn("JN_fnc_arsenal_handleAction", MakeArray({}));
-}
-
-void ArsenalCrateUnsafe() {
-    GameValue box = EmptyCrate("B_supplyCrate_F");
-    if (IsNullObj(box)) { Notify("Couldn't spawn the crate."); return; }
-    if (!eu::CallModFn("ace_arsenal_fnc_initBox", MakeArray({box, B(true), B(true)})))
-        eu::SpawnModFn("BIS_fnc_arsenal", MakeArray({S("AmmoboxInit"), MakeArray({box, B(true)})}));
-    Notify("Spawned an arsenal crate.");
-}
-
-void LootArsenalUnsafe() {
-    if (!eu::HasModFn("A3A_fnc_empty")) { Notify("Loot Into Arsenal needs Antistasi."); return; }
-    GameValue box = EmptyCrate("B_supplyCrate_F");
-    int n = LootInto(box);
-    // Antistasi's own transfer: everything into the faction arsenal (items unlock as normal,
-    // money is shared out), then the crate is deleted.
-    eu::CallModFn("A3A_fnc_empty", MakeArray({box, B(true)}));
-    Notify("Sent the loot from %d bodies and piles to the arsenal.", n);
 }
 
 // ---- per-frame pieces ----
@@ -877,8 +837,5 @@ void SelfPresetLoad(int slot)    { g_presetSlot = slot; FeaturesRun(PresetLoadUn
 void SelfPresetSave(int slot)    { g_presetSlot = slot; FeaturesRun(PresetSaveUnsafe, "Save Preset"); }
 void SelfRestoreDeathLoadout()   { FeaturesRun(RestoreDeathLoadoutUnsafe, "Restore Death Loadout"); }
 void SelfSpawnCrate()            { FeaturesRun(SpawnCrateUnsafe, "Spawn Crate"); }
-void SelfArsenal()               { FeaturesRun(ArsenalOpenUnsafe, "Arsenal"); }
-void SelfFactionArsenal()        { FeaturesRun(ArsenalFactionUnsafe, "Faction Arsenal"); }
-void SelfLootArsenal()           { FeaturesRun(LootArsenalUnsafe, "Loot Into Arsenal"); }
 
 }  // namespace hamon
