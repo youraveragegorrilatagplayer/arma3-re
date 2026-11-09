@@ -52,6 +52,8 @@ namespace rva {
     constexpr uintptr_t u_createVehicle = 0x54aa60;    // createVehicle ARRAY -> OBJECT
     constexpr uintptr_t b_setVelocity   = 0x523fd0;    // OBJECT setVelocity ARRAY
     constexpr uintptr_t b_setVectorDirAndUp = 0x523970; // OBJECT setVectorDirAndUp ARRAY
+    constexpr uintptr_t u_position      = 0x5121f0;    // position OBJECT -> ARRAY (AGL)
+    constexpr uintptr_t u_velocity      = 0x516ea0;    // velocity OBJECT -> ARRAY
     // Array construction helpers and the ARRAY GameType global.
     constexpr uintptr_t fn_createArray  = 0x2c9100;    // (GameState*, GameValue* out, GameType** ARRAY)
     constexpr uintptr_t fn_arrayResize  = 0x17c4f0;    // (AutoArray*, int newSize)

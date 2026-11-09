@@ -106,8 +106,11 @@ __declspec(noinline) void LaunchMissileUnsafe() {
     float st[3] = {p0[0] + dir[0] * 4, p0[1] + dir[1] * 4, p0[2] + dir[2] * 4};
     const float speed = 180.0f;
 
+    static const char* kClass[] = {"M_Titan_AT", "M_Scalpel_AT", "M_PG_AT", "Missile_AGM_02_F"};
+    int mt = g_feat.missileType;
+    if (mt < 0 || mt > 3) mt = 0;
     GameValue veh = Call(rva::u_createVehicle, MakeArray({
-        GameValue::String("M_Titan_AT"),
+        GameValue::String(kClass[mt]),
         MakeArray({N(st[0]), N(st[1]), N(st[2])}),
         MakeArray({}),
         N(0.0f),

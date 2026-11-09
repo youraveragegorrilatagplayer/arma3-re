@@ -41,7 +41,7 @@ namespace design {
 }
 
 // ---- command tree ----
-enum class Kind { List, Toggle, Slider, Action, Info };
+enum class Kind { List, Toggle, Slider, Action, Info, Select };
 struct Node {
     const char* name;
     Kind        kind;
@@ -51,6 +51,9 @@ struct Node {
     float       fmin = 0, fmax = 1, fstep = 0.1f;
     void      (*action)() = nullptr;
     const char* (*info)() = nullptr;
+    int*        iv    = nullptr;        // Select: chosen index
+    const char* const* opts = nullptr;  // Select: option labels
+    int         optCount = 0;
     std::vector<Node> children;
 };
 
@@ -69,12 +72,17 @@ static Node Action(const char* n, const char* d, void (*a)()) {
 static Node Info(const char* n, const char* d, const char* (*i)()) {
     Node x; x.name = n; x.kind = Kind::Info; x.desc = d; x.info = i; return x;
 }
+static Node Select(const char* n, const char* d, int* idx, const char* const* opts, int count) {
+    Node x; x.name = n; x.kind = Kind::Select; x.desc = d; x.iv = idx; x.opts = opts; x.optCount = count; return x;
+}
 
 static void SetVisible(bool v);
 
 // radar state (drawn every frame when on, menu open or not)
 static bool  s_radar      = false;
 static float s_radarRange = 200.0f;   // metres to the radar edge
+
+static const char* const kMissileOpts[] = {"Titan AT", "Scalpel", "DAGR", "Macer"};
 
 static void ActChat()    { SafeSystemChat("[Hamon] systemChat from the native menu."); }
 static void ActHeal()    { FeaturesHeal(); }
@@ -107,7 +115,10 @@ static Node BuildRoot() {
                 Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
                 Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
                 Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
-                Action("Launch Missile", "Spawn a Titan missile and fire it where you look (closes the menu).", ActMissile),
+                List("Guided Missile", {
+                    Action("Launch Missile", "Spawn the selected missile and fire it where you look (closes the menu).", ActMissile),
+                    Select("Missile Type", "", &g_feat.missileType, kMissileOpts, 4),
+                }),
             }),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),
@@ -246,6 +257,11 @@ static void Nudge(const Node& r, int dir) {
     FeaturesApply();
 }
 
+static void Cycle(const Node& r, int dir) {
+    if (r.kind != Kind::Select || !r.iv || r.optCount <= 0) return;
+    *r.iv = (*r.iv + dir + r.optCount) % r.optCount;
+}
+
 static void Activate(const Node& r) {
     switch (r.kind) {
         case Kind::List:   Descend(r); break;
@@ -284,8 +300,16 @@ void OverlayPollKeys(bool focused) {
         if (KeyHit({VK_DOWN, VK_NUMPAD2}, kDown, true)) fr.cursor = (fr.cursor + 1) % n;
         if (KeyHit({VK_UP, VK_NUMPAD8}, kUp, true))     fr.cursor = (fr.cursor - 1 + n) % n;
         const Node& item = CurList().children[fr.cursor];
-        if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) { if (item.kind == Kind::Slider) Nudge(item, +1); else if (item.kind == Kind::List) Descend(item); }
-        if (KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true))   { if (item.kind == Kind::Slider) Nudge(item, -1); else Back(); }
+        if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) {
+            if (item.kind == Kind::Slider) Nudge(item, +1);
+            else if (item.kind == Kind::Select) Cycle(item, +1);
+            else if (item.kind == Kind::List) Descend(item);
+        }
+        if (KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true)) {
+            if (item.kind == Kind::Slider) Nudge(item, -1);
+            else if (item.kind == Kind::Select) Cycle(item, -1);
+            else Back();
+        }
         if (KeyHit({VK_RETURN, VK_NUMPAD5, VK_CLEAR}, kClick, false)) Activate(item);
     } else {
         KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true) && (Back(), true);
@@ -296,6 +320,11 @@ void OverlayPollKeys(bool focused) {
 static const char* RowValue(const Node& r, char* buf, size_t n) {
     if (r.kind == Kind::Slider) { snprintf(buf, n, "< %.1f >", r.f ? *r.f : 0.0f); return buf; }
     if (r.kind == Kind::Info)   return r.info ? r.info() : "";
+    if (r.kind == Kind::Select && r.iv && r.opts && r.optCount > 0) {
+        int i = *r.iv < 0 ? 0 : (*r.iv >= r.optCount ? r.optCount - 1 : *r.iv);
+        snprintf(buf, n, "< %s >", r.opts[i]);
+        return buf;
+    }
     return "";
 }
 
