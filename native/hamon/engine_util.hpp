@@ -85,6 +85,16 @@ inline bool CallModFn(const char* fn, const GameValue& args) {
     Call(c::b_call__ANY__CODE, args, code);
     return true;
 }
+// Same, scheduled (`args spawn fn`), for mod functions that wait or sleep (BIS_fnc_arsenal).
+// spawn has two binary ANY/CODE handlers in the table: 0x52e800 (category General, registered
+// with the other script commands) is the normal one; 0x16e700 is a Server-category variant.
+inline bool SpawnModFn(const char* fn, const GameValue& args) {
+    GameValue code = NsVar(fn);
+    if (code.IsNil()) return false;
+    Call(c::b_spawn__ANY__CODE_2, args, code);
+    return true;
+}
+inline bool HasModFn(const char* fn) { return !NsVar(fn).IsNil(); }
 inline bool HasAceMedical() { return !NsVar("ace_medical_treatment_fnc_fullHealLocal").IsNil(); }
 inline bool HasAceFatigue() { return !NsVar("ace_advanced_fatigue_anReserve").IsNil(); }
 
