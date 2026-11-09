@@ -11,6 +11,7 @@
 #include "self_more.hpp" // SelfPossessing, SelfMoreTick
 #include "vehicle.hpp"   // VehicleTick
 #include "weapons.hpp"   // WeaponsTick
+#include "esp.hpp"       // EspTick
 #include "log.hpp"
 
 namespace hamon {
@@ -206,7 +207,8 @@ bool Run(void (*fn)(), const char* what) {
     if (s_disabled || !SpActive()) return false;
     if (SafeRun(fn)) return true;
     s_disabled = true;
-    Log("fault in %s; native features disabled until the DLL is reloaded", what);
+    Log("fault in %s; native features stopped (Debug > Restart Native Features, or reload the DLL)", what);
+    Notify("Native features stopped after an error in %s. Debug > Restart Native Features.", what);
     return false;
 }
 
@@ -218,8 +220,16 @@ void FeaturesTick()    {
     WeaponsTick();                        // same (Infinite Ammo refills in ApplyUnsafe)
     Run(ApplyUnsafe, "feature tick");
     VehicleTick();
+    EspTick();
 }
 bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
+bool FeaturesStopped() { return s_disabled; }
+void FeaturesRestart() {
+    if (!s_disabled) { Notify("Native features are running."); return; }
+    s_disabled = false;
+    Log("native features restarted from the menu");
+    Notify("Native features restarted.");
+}
 
 // ---- damage diagnostics (Debug > Damage) ----
 

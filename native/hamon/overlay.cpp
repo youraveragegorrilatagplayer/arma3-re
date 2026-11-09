@@ -24,6 +24,7 @@
 #include "features.hpp"
 #include "self_more.hpp"
 #include "vehicle.hpp"
+#include "esp.hpp"
 #include "log.hpp"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
@@ -355,11 +356,14 @@ static Node BuildRoot() {
         }),
         BuildVehicle(),
         List("World", {
+            Toggle("Enemy ESP", "A dot over every enemy in range, through walls. Allies, civilians and captives are left out.", &g_feat.espEnemies),
+            Slider("ESP Range", "Metres.", &g_feat.espRange, 100.0f, 3000.0f, 100.0f),
             Toggle("Unit Radar", "Top-down radar of every unit, read from memory.", &s_radar),
             Slider("Radar Range", "Metres shown to the radar edge.", &s_radarRange, 50.0f, 1000.0f, 50.0f),
         }),
         List("Game",    {Info("(fn_tabgame.sqf)",    "Not ported yet.", nullptr)}),
         List("Debug", {
+            Action("Restart Native Features", "After an error stopped them (the header says so). Check hamon.log for what failed.", FeaturesRestart),
             List("Damage", {
                 Info("Engine allows damage", "isDamageAllowed player.", InfoDmg<0>),
                 Info("ACE allows damage", "ace_medical_allowDamage on your unit; ACE ignores every hit while it's false.", InfoDmg<1>),
@@ -640,6 +644,7 @@ static void DrawMenu() {
     dl->AddRectFilled(ImVec2(ox, oy), ImVec2(ox + menuW, oy + hdrH), ACCENT);
     std::string path = "HAMON";
     for (const Frame& f : s_nav) { path += " / "; path += f.list->name; }
+    if (FeaturesStopped()) path += "   [FEATURES STOPPED: Debug > Restart]";
     Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, path.c_str());
     char cnt[24]; snprintf(cnt, sizeof cnt, "%d/%d", n ? fr.cursor + 1 : 0, n);
     TextR(dl, fHdr, ox + menuW - 6 * s, oy + vcentre(hdrH, fHdr), TEXT_SEL, cnt);
@@ -756,15 +761,38 @@ static void DrawRadar() {
     dl->AddText(s_font, 14.0f * s, ImVec2(cx - r, cy + r + 2 * s), TEXT_DIM, lbl);
 }
 
+// Enemy ESP: a red dot over each hostile unit's head, distance underneath.
+static void DrawEsp() {
+    using namespace design;
+    const std::vector<EspDot>& dots = EspDots();
+    if (dots.empty()) return;
+    ImGuiIO& io = ImGui::GetIO();
+    float W = io.DisplaySize.x, H = io.DisplaySize.y, s = H / 1080.0f;
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+    for (const EspDot& d : dots) {
+        ImVec2 c(d.nx * W, d.ny * H);
+        float r = (d.dist < 100.0f ? 5.0f : 4.0f) * s;
+        dl->AddCircleFilled(c, r + 1.5f * s, IM_COL32(0, 0, 0, 170));
+        dl->AddCircleFilled(c, r, IM_COL32(255, 40, 40, 255));
+        char t[16];
+        snprintf(t, sizeof t, "%.0fm", d.dist);
+        float fs = 13.0f * s;
+        ImVec2 ts = s_font->CalcTextSizeA(fs, FLT_MAX, 0, t);
+        dl->AddText(s_font, fs, ImVec2(c.x - ts.x * 0.5f + 1, c.y + r + 2 * s + 1), IM_COL32(0, 0, 0, 200), t);
+        dl->AddText(s_font, fs, ImVec2(c.x - ts.x * 0.5f, c.y + r + 2 * s), IM_COL32(255, 210, 210, 255), t);
+    }
+}
+
 bool OverlayVisible() { return s_visible; }
 
 void OverlayRender(IDXGISwapChain* sc) {
     if (!s_init && !Init(sc)) return;
-    if (!s_visible && !s_radar && s_toasts.empty()) return;
+    if (!s_visible && !s_radar && s_toasts.empty() && EspDots().empty()) return;
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
+    DrawEsp();
     if (s_radar) DrawRadar();
     DrawToasts();
     if (s_visible) DrawMenu();
