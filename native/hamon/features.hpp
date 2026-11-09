@@ -14,6 +14,7 @@ struct FeatureState {
     float superRun  = 1.0f;    // Super Run        -> setAnimSpeedCoef, 1..3
     bool  noRecoil  = false;   // No Recoil        -> setUnitRecoilCoefficient 0
     bool  noSway    = false;   // No Sway          -> setCustomAimCoef 0
+    bool  infAmmo   = false;   // Infinite Ammo    -> setAmmo [currentMuzzle, big] each frame
 };
 
 extern FeatureState g_feat;

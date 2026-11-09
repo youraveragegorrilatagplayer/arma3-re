@@ -103,8 +103,9 @@ static Node BuildRoot() {
                 Toggle("Invisibility", "Hides your unit from everyone, including yourself.", &g_feat.invisible),
             }),
             List("Weapons", {
-                Toggle("No Recoil", "Weapon recoil kept at zero.",  &g_feat.noRecoil),
-                Toggle("No Sway",   "Weapon sway removed.",         &g_feat.noSway),
+                Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
+                Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
+                Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
             }),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),

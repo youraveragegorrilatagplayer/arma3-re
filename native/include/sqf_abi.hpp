@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <initializer_list>
 #include <intrin.h>
 #include <windows.h>
 
@@ -45,6 +46,12 @@ namespace rva {
     constexpr uintptr_t b_setAnimSpeedCoef = 0x877cb0; // OBJECT setAnimSpeedCoef SCALAR
     constexpr uintptr_t b_setUnitRecoilCoef = 0x53af80; // OBJECT setUnitRecoilCoefficient SCALAR
     constexpr uintptr_t b_setCustomAimCoef = 0x877db0; // OBJECT setCustomAimCoef SCALAR
+    constexpr uintptr_t u_currentMuzzle = 0x46ac40;    // currentMuzzle OBJECT -> STRING
+    constexpr uintptr_t b_setAmmo       = 0x535840;    // OBJECT setAmmo ARRAY [muzzle, count]
+    // Array construction helpers and the ARRAY GameType global.
+    constexpr uintptr_t fn_createArray  = 0x2c9100;    // (GameState*, GameValue* out, GameType** ARRAY)
+    constexpr uintptr_t fn_arrayResize  = 0x17c4f0;    // (AutoArray*, int newSize)
+    constexpr uintptr_t g_ArrayType     = 0x2165f20;
     constexpr uintptr_t n_allUnits      = 0x889380;   // allUnits -> ARRAY
     constexpr uintptr_t u_getPosASL     = 0x512410;   // getPosASL OBJECT -> ARRAY
     // Engine helper (not a command): unwrap an OBJECT GameValue to its raw entity pointer.
@@ -159,6 +166,26 @@ inline float ArrF(const GameValue& a, int i) {   // element i as a scalar float
 
 inline GameState* State() { return At<GameState*>(rva::GameState); }
 inline World* GWorld() { return *At<World**>(rva::GWorldPtr); }
+
+// Build an ARRAY GameValue from elements. createArray -> empty array; its AutoArray lives at
+// data+0x18 ({buffer, count, capacity}); resize grows it and nils the slots; then set each
+// element's data pointer directly with a refcount bump.
+inline GameValue MakeArray(std::initializer_list<GameValue> items) {
+    GameValue arr;
+    reinterpret_cast<GameValue* (*)(GameState*, GameValue*, void*)>(ModuleBase() + rva::fn_createArray)(
+        State(), &arr, At<void*>(rva::g_ArrayType));
+    if (!arr.data) return arr;
+    void* autoArr = reinterpret_cast<char*>(arr.data) + 0x18;
+    reinterpret_cast<void (*)(void*, int)>(ModuleBase() + rva::fn_arrayResize)(autoArr, static_cast<int>(items.size()));
+    GameValue* buf = *reinterpret_cast<GameValue**>(reinterpret_cast<char*>(arr.data) + 0x18);
+    if (!buf) return arr;
+    int i = 0;
+    for (const GameValue& it : items) {
+        if (it.data) { buf[i].data = it.data; it.data->AddRef(); }
+        ++i;
+    }
+    return arr;
+}
 
 inline GameValue Call(uintptr_t handlerRva) {
     GameValue r; At<NularFn>(handlerRva)(&r, State()); return r;

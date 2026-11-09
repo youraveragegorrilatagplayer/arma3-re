@@ -69,6 +69,12 @@ __declspec(noinline) void ApplyUnsafe() {
 
     if (f.autoHeal && Call(rva::u_damage, p).AsNumber() > 0.0f)
         Call(rva::b_setDamage, p, GameValue::Number(0.0f));
+
+    if (f.infAmmo) {
+        GameValue muzzle = Call(rva::u_currentMuzzle, p);
+        if (muzzle.AsString()[0])   // "" when no weapon
+            Call(rva::b_setAmmo, p, sqf::MakeArray({muzzle, GameValue::Number(999999.0f)}));
+    }
 }
 
 __declspec(noinline) void HealUnsafe() {

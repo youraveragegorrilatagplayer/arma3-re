@@ -74,8 +74,20 @@ Concrete payloads:
 allocator (`strlen + 0x18` bytes). `0x127440(const char*)` builds one with ref 0; holders
 `AddRef`, and the last release frees it through the allocator.
 
+## Array construction
+
+Build an ARRAY GameValue (`sqf::MakeArray`):
+- `0x2c9100 createArray(gs, out, &ARRAY_type)` makes an empty array into `out`.
+- The array's AutoArray lives at `out.data + 0x18`: `{ GameValue* buffer (+0x18), int32 count
+  (+0x20), int32 capacity (+0x28) }`, elements 16 bytes each.
+- `0x17c4f0 arrayResize(AutoArray*, n)` grows the buffer and fills new slots with nil
+  `{GameValue::vftable, 0}`; `0x165ba0` is its realloc helper.
+- Then set each element's `data` pointer directly and `AddRef` it.
+
+ARRAY type global: `0x2165f20` (pass its address, not its value).
+
 ## Not known yet
 
 - Which thread is safe to call handlers from, and the hook point for it (simulation tick).
-- Array construction helpers beyond the type create function; hashmap and code values.
+- Hashmap and code values; reading non-scalar array elements generically.
 - Whether calling handlers outside script execution trips any assertion (needs a live test).
