@@ -188,10 +188,26 @@ Differences: on-foot shots only (Hamon's FiredMan also covered vehicle weapons f
 effects); Ammo Swap sets `setShotParents` so kills count as yours; Silent Aim's re-aiming is not
 part of this port. Rapid Fire sets the reload time to 0 every frame instead of after each shot.
 
-Immortality fix: when the vehicle you're in is destroyed while you're immortal, the engine skips
-the crew kill and you'd sit in the wreck even after turning Immortality off. Vehicle tick now
-moves you out of any destroyed vehicle you're alive in. Debug > "Damage allowed" shows the
-engine's `isDamageAllowed` for you.
+### ACE hooks for Self (2026-11-09)
+
+Reported: Immortality off for 15 minutes, vehicle exploded, no damage taken. Damage has two
+switches with ACE medical: the engine's `allowDamage` and ACE's `ace_medical_allowDamage` unit
+variable (ACE drops every hit while it's false; CBA/ACE `blockDamage`, which SQF Hamon's
+Immortality uses, sets it). The native code only reset the engine one. Now:
+- Immortality (and Levitation, Protect My Body, bodyguard/squad immortality) set both switches
+  (`eu::SetDamageAllowed`), re-asserted every frame once used.
+- Turning it off, and every new player unit, calls CBA's own `CBA_fnc_setStatusEffect` to clear
+  SQF Hamon's `hamon_god` / `hamon_lev` / `hamon_possess` damage blocks.
+- Refill Health, Auto Heal (once a second; hurt = damage, ACE blood < 6, pain or unconscious),
+  squad heal and revive call ACE's `ace_medical_treatment_fnc_fullHealLocal`.
+- Infinite Stamina holds ACE Advanced Fatigue's reserves full (Hamon's five variables).
+- Mod functions are called through the engine's `call` handler with the function's CODE value
+  from missionNamespace (`eu::CallModFn`): the mod's own code, no script text of ours.
+- Debug > Damage shows both switches, native blockers, hidden/captive, and can dump every
+  damage/medical/status variable on your unit to hamon.log.
+- Vehicle tick moves you out of a destroyed vehicle you're still alive in.
+
+Unconfirmed: that the reported case was the ACE switch. The Debug > Damage page settles it.
 
 ### Self features
 

@@ -532,9 +532,8 @@ void TickUnsafe() {
     bool inVeh = !IsNullObj(veh);
     if (inVeh && now >= s.trackNext) { s.trackNext = now + 1000; s.lastVehicle = veh; }
 
-    // Alive inside a destroyed vehicle (immortality skipped the crew kill when it blew up):
-    // get out instead of sitting in the wreck. Turning immortality off later can't undo the
-    // explosion, so without this you'd stay in the hull.
+    // Alive inside a destroyed vehicle (damage was blocked when it blew up, or a mod spared
+    // the crew): get out instead of sitting in the wreck.
     if (inVeh && !Alive(veh) && Alive(p) && now >= s.wreckNext) {
         s.wreckNext = now + 500;
         Call(c::u_moveOut__OBJECT, p);

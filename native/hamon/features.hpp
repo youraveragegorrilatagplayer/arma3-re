@@ -84,7 +84,9 @@ bool FeaturesLaunchMissile(); // Launch a missile in the look direction
 // native features until the DLL is reloaded. For the other feature modules.
 bool FeaturesRun(void (*fn)(), const char* what);
 
-// The engine's own isDamageAllowed for the player, for the Debug tab ("-" when unavailable).
-const char* FeaturesDamageState();
+// Debug > Damage: 0 engine isDamageAllowed, 1 ACE ace_medical_allowDamage, 2 native features
+// blocking damage, 3 hidden/captive. FeaturesLogDamageState dumps the unit's related variables.
+const char* FeaturesDamageDiag(int line);
+void FeaturesLogDamageState();
 
 }  // namespace hamon

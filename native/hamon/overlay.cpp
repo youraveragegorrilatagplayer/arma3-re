@@ -107,6 +107,7 @@ static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Ex
 static const char* const kNvOpts[]      = {"Goggles' Own", "Green", "White Phosphor", "Black & White", "Amber",
                                            "Red", "Blue", "Cyan", "Purple", "Pink"};
 
+template <int I> static const char* InfoDmg() { return SpActive() ? FeaturesDamageDiag(I) : "-"; }
 template <int I> static void ActPresetLoad() { SelfPresetLoad(I); }
 template <int I> static void ActPresetSave() { SelfPresetSave(I); }
 
@@ -359,11 +360,17 @@ static Node BuildRoot() {
         }),
         List("Game",    {Info("(fn_tabgame.sqf)",    "Not ported yet.", nullptr)}),
         List("Debug", {
+            List("Damage", {
+                Info("Engine allows damage", "isDamageAllowed player.", InfoDmg<0>),
+                Info("ACE allows damage", "ace_medical_allowDamage on your unit; ACE ignores every hit while it's false.", InfoDmg<1>),
+                Info("Blocked by", "Native features currently blocking your damage.", InfoDmg<2>),
+                Info("State", "", InfoDmg<3>),
+                Action("Write Damage State To Log", "Every damage/medical/status variable on your unit, into hamon.log.", FeaturesLogDamageState),
+            }),
             List("Via command handlers", {
                 Info("time",          "Mission time.",   InfoTime),
                 Info("diag_tickTime", "Engine tick.",    InfoTick),
                 Info("typeOf player", "Player class.",   InfoClass),
-                Info("Damage allowed", "The engine's isDamageAllowed for you: shows whether Immortality is really off.", FeaturesDamageState),
                 Action("Send systemChat test", "Fire a chat line natively.", ActChat),
             }),
             List("Direct memory (no handler)", {
