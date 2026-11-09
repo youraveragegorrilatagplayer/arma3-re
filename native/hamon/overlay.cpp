@@ -1,9 +1,9 @@
 // ImGui overlay drawn inside the game's swapchain via the Present hook.
 //
-// Visual design modelled on the Stand menu (left vertical tab column, 32px command rows,
-// solid magenta selection bar, translucent black list, description footer). Drawn with raw
-// draw-list primitives (like Stand) rather than stock ImGui widgets. Metrics come from
-// Stand's renderer defaults, scaled to the current resolution.
+// Visual design and navigation modelled on the Stand menu: a command tree (root list of tabs,
+// each a list of items, list items holding their own children), a left tab column, a magenta
+// selection bar and address-bar breadcrumb. Drawn with raw draw-list primitives, Stand's
+// metrics, scaled to the current resolution.
 #include "overlay.hpp"
 
 #include <windows.h>
@@ -26,26 +26,23 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM,
 
 namespace hamon {
 
-// ---- Stand design constants (1080p reference; scaled at draw time) ----
 namespace design {
-    // From Stand: tabs_width 112, command_width 450, command_height 32, addressbar_height 24,
-    // MenuGrid spacer 3, scrollbar_width 6. Text: command/tabs 15 * 0.021875 * 2 sprite scale
-    // (~24px at 1080p), address bar 12 * ... (~18px).
+    // Stand: tabs_width 112, command_width 450, command_height 32, addressbar_height 24,
+    // spacer 3, scrollbar_width 6; command/tabs text ~24px at 1080p, address bar ~18px.
     constexpr float TAB_W = 112, CMD_W = 450, ROW_H = 32, HEADER_H = 24, SPACER = 3, SCROLLBAR_W = 6;
     constexpr float FONT_ROW = 24, FONT_HDR = 18;
-    constexpr float ORIGIN_X = 1323, ORIGIN_Y = 560;   // MenuGrid::default_origin (top-left, 1920x1080 HUD)
+    constexpr float ORIGIN_X = 1323, ORIGIN_Y = 560;   // MenuGrid::default_origin (top-left, 1920x1080)
     constexpr int   ROWS = 14;
-    constexpr ImU32 ACCENT   = IM_COL32(255, 0, 255, 255);   // magenta
-    constexpr ImU32 LIST_BG  = IM_COL32(0, 0, 0, 102);       // black ~40%, as in the reference shot
-    constexpr ImU32 TAB_BG   = IM_COL32(0, 0, 0, 102);
+    constexpr ImU32 ACCENT   = IM_COL32(255, 0, 255, 255);
+    constexpr ImU32 LIST_BG  = IM_COL32(0, 0, 0, 102);
     constexpr ImU32 TEXT      = IM_COL32(235, 235, 235, 255);
     constexpr ImU32 TEXT_SEL  = IM_COL32(255, 255, 255, 255);
     constexpr ImU32 TEXT_DIM  = IM_COL32(170, 170, 170, 255);
 }
 
-// ---- menu model ----
-enum class Kind { Sub, Toggle, Slider, Action, Info };
-struct Row {
+// ---- command tree ----
+enum class Kind { List, Toggle, Slider, Action, Info };
+struct Node {
     const char* name;
     Kind        kind;
     const char* desc  = "";
@@ -54,49 +51,81 @@ struct Row {
     float       fmin = 0, fmax = 1, fstep = 0.1f;
     void      (*action)() = nullptr;
     const char* (*info)() = nullptr;
+    std::vector<Node> children;
 };
-struct Tab { const char* name; std::vector<Row> rows; };
+
+static Node List(const char* n, std::vector<Node> c, const char* d = "") {
+    Node x; x.name = n; x.kind = Kind::List; x.desc = d; x.children = std::move(c); return x;
+}
+static Node Toggle(const char* n, const char* d, bool* b) {
+    Node x; x.name = n; x.kind = Kind::Toggle; x.desc = d; x.b = b; return x;
+}
+static Node Slider(const char* n, const char* d, float* f, float mn, float mx, float st) {
+    Node x; x.name = n; x.kind = Kind::Slider; x.desc = d; x.f = f; x.fmin = mn; x.fmax = mx; x.fstep = st; return x;
+}
+static Node Action(const char* n, const char* d, void (*a)()) {
+    Node x; x.name = n; x.kind = Kind::Action; x.desc = d; x.action = a; return x;
+}
+static Node Info(const char* n, const char* d, const char* (*i)()) {
+    Node x; x.name = n; x.kind = Kind::Info; x.desc = d; x.info = i; return x;
+}
 
 static void SetVisible(bool v);
 
 static void ActChat()    { SafeSystemChat("[Hamon] systemChat from the native menu."); }
 static void ActHeal()    { FeaturesHeal(); }
 static void ActSuicide() { SetVisible(false); FeaturesSuicide(); }
-static const char* InfoTime() { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTime()); return b; }
-static const char* InfoTick() { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTick()); return b; }
-static const char* InfoClass() {
-    static char b[96];
-    if (!SpActive()) return "-";
-    return SafeTypeOfPlayer(b, sizeof b) ? b : "<fault>";
+static const char* InfoTime()  { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTime()); return b; }
+static const char* InfoTick()  { static char b[32]; if (!SpActive()) return "-"; snprintf(b, sizeof b, "%.2f", SafeTick()); return b; }
+static const char* InfoClass() { static char b[96]; if (!SpActive()) return "-"; return SafeTypeOfPlayer(b, sizeof b) ? b : "<fault>"; }
+static const char* InfoEntity() {
+    static char b[32]; if (!SpActive()) return "-";
+    unsigned long long p = 0;
+    return (SafeEntityPtr(&p) && p) ? (snprintf(b, sizeof b, "0x%llx", p), b) : "<none>";
+}
+static const char* InfoVel() {
+    static char b[64]; if (!SpActive()) return "-";
+    float v[3];
+    return SafeVelocity(v) ? (snprintf(b, sizeof b, "[%.1f %.1f %.1f]", v[0], v[1], v[2]), b) : "<none>";
 }
 
-static std::vector<Tab> BuildModel() {
-    return {
-        // Hamon fn_tabself.sqf (top-level items, plus Super Run / Invisibility from its
-        // Movement / Appearance submenus until submenus are ported).
-        {"Self", {
-            {"Immortality",        Kind::Toggle, "You can't be damaged.",                     &g_feat.immortal},
-            {"Auto Heal",          Kind::Toggle, "Heals you whenever you're hurt.",           &g_feat.autoHeal},
-            {"Refill Health",      Kind::Action, "Fully heals you.",                          nullptr, nullptr, 0, 1, 0, ActHeal},
-            {"Infinite Stamina",   Kind::Toggle, "Never get tired.",                          &g_feat.stamina},
-            {"Ignored By Enemies", Kind::Toggle, "Enemy AI won't target you (captive).",      &g_feat.captive},
-            {"Invisibility",       Kind::Toggle, "Hides your unit, including from yourself.", &g_feat.invisible},
-            {"Super Run",          Kind::Slider, "Animation speed multiplier. 1.0 is normal.", nullptr, &g_feat.superRun, 1.0f, 3.0f, 0.1f},
-            {"Suicide",            Kind::Action, "",                                          nullptr, nullptr, 0, 1, 0, ActSuicide},
-        }},
-        {"Vehicle", {{"(port target: fn_tabvehicle.sqf)", Kind::Info, "Not wired yet."}}},
-        {"World",   {{"(port target: fn_tabworld.sqf)",   Kind::Info, "Not wired yet."}}},
-        {"Game",    {{"(port target: fn_tabgame.sqf)",    Kind::Info, "Not wired yet."}}},
-        {"Debug", {
-            {"time",          Kind::Info,   "Mission time, read natively.",      nullptr, nullptr, 0, 1, 0, nullptr, InfoTime},
-            {"diag_tickTime", Kind::Info,   "Engine tick, read natively.",       nullptr, nullptr, 0, 1, 0, nullptr, InfoTick},
-            {"typeOf player", Kind::Info,   "Player class, via the invoker.",    nullptr, nullptr, 0, 1, 0, nullptr, InfoClass},
-            {"Send systemChat test", Kind::Action, "Fire a chat line natively.", nullptr, nullptr, 0, 1, 0, ActChat},
-        }},
-    };
+static Node BuildRoot() {
+    return List("HAMON", {
+        List("Self", {
+            List("Movement", {
+                Slider("Super Run", "Animation speed multiplier for your unit. 1.0 is normal.", &g_feat.superRun, 1.0f, 3.0f, 0.1f),
+            }),
+            List("Appearance", {
+                Toggle("Invisibility", "Hides your unit from everyone, including yourself.", &g_feat.invisible),
+            }),
+            Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
+            Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),
+            Action("Refill Health",      "Fully heals you.",                      ActHeal),
+            Toggle("Infinite Stamina",   "Never get tired.",                      &g_feat.stamina),
+            Toggle("Ignored By Enemies", "Enemy AI won't target you (captive).",  &g_feat.captive),
+            Action("Suicide",            "Kills your unit.",                      ActSuicide),
+        }),
+        List("Vehicle", {Info("(fn_tabvehicle.sqf)", "Not ported yet.", nullptr)}),
+        List("World",   {Info("(fn_tabworld.sqf)",   "Not ported yet.", nullptr)}),
+        List("Game",    {Info("(fn_tabgame.sqf)",    "Not ported yet.", nullptr)}),
+        List("Debug", {
+            List("Via command handlers", {
+                Info("time",          "Mission time.",   InfoTime),
+                Info("diag_tickTime", "Engine tick.",    InfoTick),
+                Info("typeOf player", "Player class.",   InfoClass),
+                Action("Send systemChat test", "Fire a chat line natively.", ActChat),
+            }),
+            List("Direct memory (no handler)", {
+                Info("player entity", "Raw entity pointer, read from memory.",            InfoEntity),
+                Info("velocity",      "Vec3 read from the entity struct, no command.",    InfoVel),
+            }),
+        }),
+    });
 }
 
-// ---- state ----
+// ---- navigation state ----
+struct Frame { const Node* list; int cursor = 0; int scroll = 0; };
+
 static bool                 s_init    = false;
 static bool                 s_visible = false;
 static ID3D11Device*        s_device  = nullptr;
@@ -104,15 +133,27 @@ static ID3D11DeviceContext* s_context = nullptr;
 static HWND                 s_wnd     = nullptr;
 static WNDPROC              s_oldProc = nullptr;
 static ImFont*              s_font    = nullptr;
-static std::vector<Tab>     s_tabs;
-static int                  s_tab     = 0;
-static std::vector<int>     s_cursor;   // per-tab
-static int                  s_scroll  = 0;
+static Node                 s_root;
+static int                  s_tab     = 0;     // index into s_root.children
+static std::vector<Frame>   s_nav;             // s_nav[0] = current tab's list; deeper = submenus
+
+static Frame& Top() { return s_nav.back(); }
+static const Node& CurList() { return *Top().list; }
+
+static void SwitchTab(int t) {
+    s_tab = (t + (int)s_root.children.size()) % (int)s_root.children.size();
+    s_nav.assign(1, Frame{&s_root.children[s_tab]});
+}
+
+static void Descend(const Node& list) { s_nav.push_back(Frame{&list}); }
+static void Back() { if (s_nav.size() > 1) s_nav.pop_back(); }
+
+// ---- ImGui / D3D ----
 
 static LRESULT CALLBACK HookedWndProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     if (s_visible) {
         ImGui_ImplWin32_WndProcHandler(h, msg, w, l);
-        switch (msg) {   // the menu owns input while it's open
+        switch (msg) {
             case WM_MOUSEMOVE: case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_LBUTTONDBLCLK:
             case WM_RBUTTONDOWN: case WM_RBUTTONUP: case WM_MBUTTONDOWN: case WM_MBUTTONUP:
             case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL:
@@ -137,8 +178,6 @@ static bool Init(IDXGISwapChain* sc) {
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
-    // Stand renders Be Vietnam Pro at ~24px; Segoe UI (regular) is the closest font that ships
-    // with Windows. Atlas built at the row size; the header draws it smaller.
     float px = design::FONT_ROW * (d.BufferDesc.Height / 1080.0f);
     ImFontConfig cfg;
     cfg.OversampleH = 3;
@@ -151,33 +190,19 @@ static bool Init(IDXGISwapChain* sc) {
     }
     s_oldProc = reinterpret_cast<WNDPROC>(
         SetWindowLongPtrW(s_wnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&HookedWndProc)));
-    s_tabs = BuildModel();
-    s_cursor.assign(s_tabs.size(), 0);
+    s_root = BuildRoot();
+    SwitchTab(0);
     Log("overlay: ImGui %s ready, window %p, font %.0fpx", IMGUI_VERSION, s_wnd, px);
     s_init = true;
     return true;
 }
 
-static void Text(ImDrawList* dl, float sz, ImVec2 p, ImU32 col, const char* t) {
-    dl->AddText(s_font, sz, p, col, t);
-}
+static void Text(ImDrawList* dl, float sz, ImVec2 p, ImU32 col, const char* t) { dl->AddText(s_font, sz, p, col, t); }
 static void TextR(ImDrawList* dl, float sz, float rx, float y, ImU32 col, const char* t) {
     ImVec2 ts = s_font->CalcTextSizeA(sz, FLT_MAX, 0, t);
     dl->AddText(s_font, sz, ImVec2(rx - ts.x, y), col, t);
 }
 
-static const char* RowValue(const Row& r, char* buf, size_t n) {
-    switch (r.kind) {
-        case Kind::Sub:    return "";   // drawn as a chevron
-        case Kind::Toggle: return "";   // drawn as a checkbox
-        case Kind::Slider: snprintf(buf, n, "< %.1f >", r.f ? *r.f : 0.0f); return buf;
-        case Kind::Action: return "";
-        case Kind::Info:   return r.info ? r.info() : "";
-    }
-    return "";
-}
-
-// Stand-style checkbox: rounded white outline, white tick when on. x2 = right edge.
 static void DrawCheck(ImDrawList* dl, float x2, float cy, float s, bool on, ImU32 col) {
     float sz = 20.0f * s, x1 = x2 - sz, y1 = cy - sz * 0.5f, y2 = cy + sz * 0.5f;
     dl->AddRect(ImVec2(x1, y1), ImVec2(x2, y2), col, 3.0f * s, 0, 2.0f * s);
@@ -187,8 +212,6 @@ static void DrawCheck(ImDrawList* dl, float x2, float cy, float s, bool on, ImU3
         dl->AddLine(b, c, col, 2.5f * s);
     }
 }
-
-// Stand-style submenu chevron. x2 = right edge.
 static void DrawChevron(ImDrawList* dl, float x2, float cy, float s, ImU32 col) {
     float w = 8.0f * s, h = 16.0f * s;
     ImVec2 pts[3] = {ImVec2(x2 - w, cy - h * 0.5f), ImVec2(x2, cy), ImVec2(x2 - w, cy + h * 0.5f)};
@@ -201,23 +224,25 @@ static void SetVisible(bool v) {
     Log("menu %s", v ? "opened" : "closed");
 }
 
-static void Activate(Row& r) {
-    if (r.kind == Kind::Toggle && r.b) { *r.b = !*r.b; FeaturesApply(); }
-    else if (r.kind == Kind::Action && r.action) r.action();
-}
-
-static void Nudge(Row& r, int dir) {
+static void Nudge(const Node& r, int dir) {
     if (r.kind != Kind::Slider || !r.f) return;
     float v = *r.f + dir * r.fstep;
-    v = std::round(v / r.fstep) * r.fstep;   // stay on the step grid (no 0.9999 drift)
+    v = std::round(v / r.fstep) * r.fstep;
     *r.f = std::clamp(v, r.fmin, r.fmax);
     FeaturesApply();
 }
 
-// Keys are polled directly (GetAsyncKeyState), like Stand, so they work regardless of Num Lock
-// and of how the game consumes window messages. Hold to repeat after 400 ms, then every 75 ms.
-struct KeyState { bool down = false; ULONGLONG next = 0; };
+static void Activate(const Node& r) {
+    switch (r.kind) {
+        case Kind::List:   Descend(r); break;
+        case Kind::Toggle: if (r.b) { *r.b = !*r.b; FeaturesApply(); } break;
+        case Kind::Action: if (r.action) r.action(); break;
+        default: break;
+    }
+}
 
+// Keys polled directly (GetAsyncKeyState), like Stand; hold to repeat after 400 ms, then 75 ms.
+struct KeyState { bool down = false; ULONGLONG next = 0; };
 static bool KeyHit(std::initializer_list<int> vks, KeyState& st, bool repeat) {
     bool down = false;
     for (int vk : vks) down |= (GetAsyncKeyState(vk) & 0x8000) != 0;
@@ -228,119 +253,122 @@ static bool KeyHit(std::initializer_list<int> vks, KeyState& st, bool repeat) {
     return false;
 }
 
-// Stand's default input scheme (Stand/input.hpp).
 void OverlayPollKeys(bool focused) {
     static KeyState kOpen, kRootUp, kRootDown, kUp, kDown, kLeft, kRight, kClick, kBack;
     if (!s_init || !focused) return;
     if (KeyHit({VK_F4, VK_ADD}, kOpen, false)) SetVisible(!s_visible);
-    if (!s_visible || s_tabs.empty()) return;
+    if (!s_visible) return;
 
-    int nTabs = (int)s_tabs.size();
-    if (KeyHit({VK_RSHIFT, VK_NUMPAD7}, kRootUp, true))     { s_tab = (s_tab - 1 + nTabs) % nTabs; s_scroll = 0; return; }
-    if (KeyHit({VK_RCONTROL, VK_NUMPAD1}, kRootDown, true)) { s_tab = (s_tab + 1) % nTabs; s_scroll = 0; return; }
+    if (KeyHit({VK_RSHIFT, VK_NUMPAD7}, kRootUp, true))     { SwitchTab(s_tab - 1); return; }
+    if (KeyHit({VK_RCONTROL, VK_NUMPAD1}, kRootDown, true)) { SwitchTab(s_tab + 1); return; }
 
-    auto& rows = s_tabs[s_tab].rows;
-    int n = (int)rows.size();
-    if (!n) return;
-    int& cur = s_cursor[s_tab];
-    if (KeyHit({VK_DOWN, VK_NUMPAD2}, kDown, true)) cur = (cur + 1) % n;
-    if (KeyHit({VK_UP, VK_NUMPAD8}, kUp, true))     cur = (cur - 1 + n) % n;
+    Frame& fr = Top();
+    int n = (int)CurList().children.size();
+    if (n > 0) {
+        if (KeyHit({VK_DOWN, VK_NUMPAD2}, kDown, true)) fr.cursor = (fr.cursor + 1) % n;
+        if (KeyHit({VK_UP, VK_NUMPAD8}, kUp, true))     fr.cursor = (fr.cursor - 1 + n) % n;
+        const Node& item = CurList().children[fr.cursor];
+        if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) { if (item.kind == Kind::Slider) Nudge(item, +1); else if (item.kind == Kind::List) Descend(item); }
+        if (KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true))   { if (item.kind == Kind::Slider) Nudge(item, -1); else Back(); }
+        if (KeyHit({VK_RETURN, VK_NUMPAD5}, kClick, false)) Activate(item);
+    } else {
+        KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true) && (Back(), true);
+    }
+    if (KeyHit({VK_BACK, VK_NUMPAD0}, kBack, false)) Back();
+}
 
-    Row& r = rows[cur];
-    if (KeyHit({VK_RIGHT, VK_NUMPAD6}, kRight, true)) Nudge(r, +1);
-    if (KeyHit({VK_LEFT, VK_NUMPAD4}, kLeft, true))   Nudge(r, -1);
-    if (KeyHit({VK_RETURN, VK_NUMPAD5}, kClick, false)) Activate(r);
-    KeyHit({VK_BACK, VK_NUMPAD0}, kBack, false);   // Back: no submenus yet
+static const char* RowValue(const Node& r, char* buf, size_t n) {
+    if (r.kind == Kind::Slider) { snprintf(buf, n, "< %.1f >", r.f ? *r.f : 0.0f); return buf; }
+    if (r.kind == Kind::Info)   return r.info ? r.info() : "";
+    return "";
 }
 
 static void DrawMenu() {
     using namespace design;
     ImGuiIO& io = ImGui::GetIO();
-    // Stand lays the menu out on a 1920x1080 HUD, letterboxed/pillarboxed to 16:9.
     float W = io.DisplaySize.x, H = io.DisplaySize.y, s, offX = 0, offY = 0;
     if (W / H >= 16.0f / 9.0f) { s = H / 1080.0f; offX = (W - 1920.0f * s) * 0.5f; }
     else                       { s = W / 1920.0f; offY = (H - 1080.0f * s) * 0.5f; }
     float tabW = TAB_W * s, cmdW = CMD_W * s, rowH = ROW_H * s, scroll = SCROLLBAR_W * s;
-    float hdrH = HEADER_H * s, gap = SPACER * s;
-    float fRow = FONT_ROW * s, fHdr = FONT_HDR * s;
+    float hdrH = HEADER_H * s, gap = SPACER * s, fRow = FONT_ROW * s, fHdr = FONT_HDR * s;
 
-    int nTabs = (int)s_tabs.size();
-    auto& rows = s_tabs[s_tab].rows;
-    int n = (int)rows.size();
-    int& cur = s_cursor[s_tab];
+    int nTabs = (int)s_root.children.size();
+    Frame& fr = Top();
+    const auto& items = CurList().children;
+    int n = (int)items.size();
+    if (fr.cursor >= n) fr.cursor = n ? n - 1 : 0;
     int visible = n < ROWS ? n : ROWS;
-    if (cur < s_scroll) s_scroll = cur;
-    if (cur >= s_scroll + visible) s_scroll = cur - visible + 1;
+    if (fr.cursor < fr.scroll) fr.scroll = fr.cursor;
+    if (fr.cursor >= fr.scroll + visible) fr.scroll = fr.cursor - visible + 1;
 
-    float listH = rowH * visible;
+    float listH = rowH * (visible ? visible : 1);
     float menuW = tabW + gap + cmdW;
-    float ox = offX + ORIGIN_X * s;
-    float oy = offY + ORIGIN_Y * s;
-    float ty0 = oy + hdrH + gap;                // body begins one spacer below the address bar
+    float ox = offX + ORIGIN_X * s, oy = offY + ORIGIN_Y * s;
+    float ty0 = oy + hdrH + gap;
 
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     auto vcentre = [&](float boxH, float font) { return (boxH - font) * 0.5f; };
 
-    // address bar: magenta, "HAMON / <tab>" left, "<cur>/<n>" right
+    // address bar: breadcrumb left, counter right
     dl->AddRectFilled(ImVec2(ox, oy), ImVec2(ox + menuW, oy + hdrH), ACCENT);
-    char hdr[96]; snprintf(hdr, sizeof hdr, "HAMON / %s", s_tabs[s_tab].name);
-    Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, hdr);
-    char cnt[24]; snprintf(cnt, sizeof cnt, "%d/%d", n ? cur + 1 : 0, n);
+    char path[192] = "HAMON";
+    for (const Frame& f : s_nav) { strcat_s(path, " / "); strcat_s(path, f.list->name); }
+    Text(dl, fHdr, ImVec2(ox + 6 * s, oy + vcentre(hdrH, fHdr)), TEXT_SEL, path);
+    char cnt[24]; snprintf(cnt, sizeof cnt, "%d/%d", n ? fr.cursor + 1 : 0, n);
     TextR(dl, fHdr, ox + menuW - 6 * s, oy + vcentre(hdrH, fHdr), TEXT_SEL, cnt);
 
-    // left tabs
+    // left tab column (root children)
     for (int i = 0; i < nTabs; ++i) {
         float yy = ty0 + i * rowH;
         bool act = i == s_tab;
-        dl->AddRectFilled(ImVec2(ox, yy), ImVec2(ox + tabW, yy + rowH), act ? ACCENT : TAB_BG);
-        Text(dl, fRow, ImVec2(ox + 6 * s, yy + vcentre(rowH, fRow)), act ? TEXT_SEL : TEXT, s_tabs[i].name);
+        dl->AddRectFilled(ImVec2(ox, yy), ImVec2(ox + tabW, yy + rowH), act ? ACCENT : LIST_BG);
+        Text(dl, fRow, ImVec2(ox + 6 * s, yy + vcentre(rowH, fRow)), act ? TEXT_SEL : TEXT, s_root.children[i].name);
     }
 
-    // list
+    // current list
     float lx = ox + tabW + gap;
     dl->AddRectFilled(ImVec2(lx, ty0), ImVec2(lx + cmdW, ty0 + listH), LIST_BG);
     char vbuf[64];
     for (int vi = 0; vi < visible; ++vi) {
-        int i = s_scroll + vi;
+        int i = fr.scroll + vi;
         if (i >= n) break;
-        const Row& r = rows[i];
+        const Node& r = items[i];
         float ry = ty0 + vi * rowH;
-        bool sel = i == cur;
+        bool sel = i == fr.cursor;
         if (sel) dl->AddRectFilled(ImVec2(lx, ry), ImVec2(lx + cmdW, ry + rowH), ACCENT);
         ImU32 tcol = (r.kind == Kind::Info && !sel) ? TEXT_DIM : (sel ? TEXT_SEL : TEXT);
         Text(dl, fRow, ImVec2(lx + 6 * s, ry + vcentre(rowH, fRow)), tcol, r.name);
         float rightX = lx + cmdW - 6 * s - (n > visible ? scroll : 0);
         ImU32 vcol = sel ? TEXT_SEL : TEXT;
-        if (r.kind == Kind::Toggle) {
-            DrawCheck(dl, rightX, ry + rowH * 0.5f, s, r.b && *r.b, vcol);
-        } else if (r.kind == Kind::Sub) {
-            DrawChevron(dl, rightX - 2 * s, ry + rowH * 0.5f, s, vcol);
-        } else {
-            const char* val = RowValue(r, vbuf, sizeof vbuf);
-            if (val[0]) TextR(dl, fRow, rightX, ry + vcentre(rowH, fRow), vcol, val);
-        }
+        if (r.kind == Kind::Toggle)    DrawCheck(dl, rightX, ry + rowH * 0.5f, s, r.b && *r.b, vcol);
+        else if (r.kind == Kind::List) DrawChevron(dl, rightX - 2 * s, ry + rowH * 0.5f, s, vcol);
+        else { const char* val = RowValue(r, vbuf, sizeof vbuf); if (val[0]) TextR(dl, fRow, rightX, ry + vcentre(rowH, fRow), vcol, val); }
     }
 
     // scrollbar
     if (n > visible) {
         float sx = lx + cmdW - scroll;
         dl->AddRectFilled(ImVec2(sx, ty0), ImVec2(sx + scroll, ty0 + listH), IM_COL32(0, 0, 0, 120));
-        dl->AddRectFilled(ImVec2(sx, ty0 + listH * s_scroll / n), ImVec2(sx + scroll, ty0 + listH * (s_scroll + visible) / n), ACCENT);
+        dl->AddRectFilled(ImVec2(sx, ty0 + listH * fr.scroll / n), ImVec2(sx + scroll, ty0 + listH * (fr.scroll + visible) / n), ACCENT);
     }
 
-    // mouse: hover to select, click to activate; click a tab to switch
+    // mouse: hover only re-selects when the mouse actually moved, so a stationary cursor
+    // doesn't fight keyboard navigation. Clicks always work.
+    static ImVec2 s_lastMouse = ImVec2(-1, -1);
     ImVec2 m = io.MousePos;
+    bool moved = m.x != s_lastMouse.x || m.y != s_lastMouse.y;
+    s_lastMouse = m;
     for (int i = 0; i < nTabs; ++i) {
         float yy = ty0 + i * rowH;
-        if (m.x >= ox && m.x <= ox + tabW && m.y >= yy && m.y <= yy + rowH && ImGui::IsMouseClicked(0)) { s_tab = i; s_scroll = 0; }
+        if (m.x >= ox && m.x <= ox + tabW && m.y >= yy && m.y <= yy + rowH && ImGui::IsMouseClicked(0)) SwitchTab(i);
     }
     for (int vi = 0; vi < visible; ++vi) {
-        int i = s_scroll + vi;
+        int i = fr.scroll + vi;
         if (i >= n) break;
         float ry = ty0 + vi * rowH;
         if (m.x >= lx && m.x <= lx + cmdW && m.y >= ry && m.y <= ry + rowH) {
-            cur = i;
-            if (ImGui::IsMouseClicked(0)) Activate(rows[i]);
+            if (moved) fr.cursor = i;
+            if (ImGui::IsMouseClicked(0)) { fr.cursor = i; Activate(items[i]); }
         }
     }
 }

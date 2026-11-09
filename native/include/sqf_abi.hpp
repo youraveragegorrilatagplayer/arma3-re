@@ -43,6 +43,8 @@ namespace rva {
     constexpr uintptr_t b_setFatigue    = 0x51f1a0;   // OBJECT setFatigue SCALAR
     constexpr uintptr_t b_enableStamina = 0x877620;   // OBJECT enableStamina BOOL
     constexpr uintptr_t b_setAnimSpeedCoef = 0x877cb0; // OBJECT setAnimSpeedCoef SCALAR
+    // Engine helper (not a command): unwrap an OBJECT GameValue to its raw entity pointer.
+    constexpr uintptr_t fn_entityFromValue = 0x8df6f0;
 }
 
 inline uintptr_t ModuleBase() {

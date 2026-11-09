@@ -44,6 +44,23 @@ __declspec(noinline) static void SystemChatUnsafe(const char* msg) {
     sqf::Call(sqf::rva::u_systemChat, sqf::GameValue::String(msg));
 }
 
+// Direct memory, no command handler: player object -> raw entity pointer -> read the struct.
+__declspec(noinline) static void* PlayerEntityUnsafe() {
+    sqf::GameValue p = sqf::Call(sqf::rva::n_player);
+    if (p.IsNil()) return nullptr;
+    using Fn = void* (*)(const sqf::GameValue*);
+    return sqf::At<Fn>(sqf::rva::fn_entityFromValue)(&p);
+}
+__declspec(noinline) static bool VelocityUnsafe(float v[3]) {
+    char* ent = static_cast<char*>(PlayerEntityUnsafe());
+    if (!ent) return false;
+    char* tf = *reinterpret_cast<char**>(ent + 0xD0);   // transform sub-object
+    if (!tf) return false;
+    const float* vv = reinterpret_cast<const float*>(tf + 0x54);
+    v[0] = vv[0]; v[1] = vv[1]; v[2] = vv[2];
+    return true;
+}
+
 static int SafeIsSp() { __try { return IsSpUnsafe(); } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; } }
 
 namespace hamon {
@@ -55,6 +72,13 @@ bool SafeTypeOfPlayer(char* out, unsigned n) {
 }
 bool SafeSystemChat(const char* msg) {
     __try { SystemChatUnsafe(msg); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool SafeEntityPtr(unsigned long long* out) {
+    __try { *out = reinterpret_cast<unsigned long long>(PlayerEntityUnsafe()); return true; }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool SafeVelocity(float v[3]) {
+    __try { return VelocityUnsafe(v); } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 }  // namespace hamon
 
