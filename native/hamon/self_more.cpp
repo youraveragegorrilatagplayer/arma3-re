@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "sqf_abi.hpp"
+#include "engine_util.hpp"
 #include "features.hpp"
 #include "overlay.hpp"   // Notify, OverlayClose
 #include "log.hpp"
@@ -28,6 +29,7 @@ using sqf::N;
 using sqf::B;
 namespace c = sqf::cmd;
 namespace rva = sqf::rva;
+namespace eu = hamon::eu;
 
 // ---- state (heap, never freed: no engine calls from static destructors at unload) ----
 
@@ -94,8 +96,8 @@ void SetVarNs(const GameValue& ns, const char* n, const GameValue& v) {
     Call(c::b_setVariable__NAMESPACE__ARRAY, ns, MakeArray({S(n), v}));
 }
 bool HasACE() { return !GetVarNs(Mission(), "ace_medical_treatment_fnc_fullHealLocal").IsNil(); }
-void Heal(const GameValue& u) { Call(c::b_setDamage, u, N(0.0f)); }   // ACE wounds: needs ACE's own heal
-void AllowDamage(const GameValue& u, bool allow) { Call(c::b_allowDamage, u, B(allow)); }
+void Heal(const GameValue& u) { eu::HealUnit(u); }                     // + ACE full heal when loaded
+void AllowDamage(const GameValue& u, bool allow) { eu::SetDamageAllowed(u, allow); }   // engine + ACE switch
 void TeleportNearMe(const GameValue& u, float d) {
     Call(c::b_setPosASL, u, Call(c::u_AGLToASL, RelPos(d, Rand(360.0f))));
 }

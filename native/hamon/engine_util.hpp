@@ -62,6 +62,55 @@ inline std::string DisplayName(const GameValue& obj) {
     return Call(c::u_getText__CONFIG, Cfg(Call(c::u_configOf__OBJECT, obj), "displayName")).AsString();
 }
 
+// ---- variables and mod (ACE / CBA) hooks ----
+
+inline GameValue MissionNs() { return Call(c::n_missionNamespace); }
+inline GameValue NsVar(const char* n) { return Call(c::b_getVariable__NAMESPACE__STRING, MissionNs(), S(n)); }
+inline void SetNsVar(const char* n, const GameValue& v) {
+    Call(c::b_setVariable__NAMESPACE__ARRAY, MissionNs(), MakeArray({S(n), v}));
+}
+inline GameValue ObjVar(const GameValue& o, const char* n, const GameValue& def) {
+    return Call(c::b_getVariable__OBJECT__ARRAY, o, MakeArray({S(n), def}));
+}
+inline void SetObjVar(const GameValue& o, const char* n, const GameValue& v) {
+    Call(c::b_setVariable__OBJECT__ARRAY, o, MakeArray({S(n), v}));
+}
+
+// Call a mod's own function (its compiled CODE value from missionNamespace) with args, through
+// the engine's `call` handler: ACE/CBA run their own logic, no script text of ours is compiled.
+// False when the mod isn't loaded.
+inline bool CallModFn(const char* fn, const GameValue& args) {
+    GameValue code = NsVar(fn);
+    if (code.IsNil()) return false;
+    Call(c::b_call__ANY__CODE, args, code);
+    return true;
+}
+inline bool HasAceMedical() { return !NsVar("ace_medical_treatment_fnc_fullHealLocal").IsNil(); }
+inline bool HasAceFatigue() { return !NsVar("ace_advanced_fatigue_anReserve").IsNil(); }
+
+// Damage on/off for a unit, both switches: the engine's allowDamage and ACE medical's
+// ace_medical_allowDamage (what CBA/ACE "blockDamage" sets; ACE ignores all hits while it's false).
+inline void SetDamageAllowed(const GameValue& u, bool allow) {
+    if (!u.data) return;
+    Call(c::b_allowDamage, u, B(allow));
+    if (ObjVar(u, "ace_medical_allowDamage", B(true)).AsBool() != allow) SetObjVar(u, "ace_medical_allowDamage", B(allow));
+}
+
+// Full heal: vanilla damage, plus ACE's own full heal (wounds, blood, pain, unconsciousness).
+inline void HealUnit(const GameValue& u) {
+    if (!u.data) return;
+    Call(c::b_setDamage, u, N(0.0f));
+    CallModFn("ace_medical_treatment_fnc_fullHealLocal", MakeArray({u}));
+}
+// Hurt by vanilla or ACE standards (Hamon's auto-heal test).
+inline bool IsHurt(const GameValue& u) {
+    if (Call(c::u_damage__OBJECT, u).AsNumber() > 0.0f) return true;
+    if (!HasAceMedical()) return false;
+    return ObjVar(u, "ace_medical_bloodVolume", N(6.0f)).AsNumber() < 6.0f ||
+           ObjVar(u, "ace_medical_pain", N(0.0f)).AsNumber() > 0.0f ||
+           ObjVar(u, "ACE_isUnconscious", B(false)).AsBool();
+}
+
 // Put the player in the driver's seat if it's free, otherwise any free seat.
 inline void GetIn(const GameValue& v) {
     GameValue p = Player();

@@ -2,8 +2,11 @@
 
 #include <windows.h>
 #include <cmath>
+#include <cstdio>
+#include <string>
 
 #include "sqf_abi.hpp"
+#include "engine_util.hpp"
 #include "overlay.hpp"   // SpActive
 #include "self_more.hpp" // SelfPossessing, SelfMoreTick
 #include "vehicle.hpp"   // VehicleTick
@@ -19,6 +22,7 @@ namespace {
 using sqf::Call;
 using sqf::GameValue;
 namespace rva = sqf::rva;
+namespace eu = hamon::eu;
 
 // What we last pushed to the game, so switching a feature off sends the reverse command once.
 struct Applied {
@@ -73,15 +77,26 @@ __declspec(noinline) void ApplyUnsafe() {
     if (p.IsNil() || !Call(rva::u_alive, p).AsBool()) return;
     const FeatureState& f = g_feat;
 
-    // Re-assert the damage state every frame once immortality has been used, so other mods
-    // (ACE medical, etc.) that also touch allowDamage can't leave it stuck on. Off => every
-    // frame allowDamage true, which reliably makes you killable again.
-    // Levitation also blocks damage (Hamon: CBA blockDamage "hamon_lev").
+    // Damage has two switches: the engine's allowDamage and ACE medical's ace_medical_allowDamage
+    // (ACE drops every hit while it's false; CBA/ACE "blockDamage", which SQF Hamon's
+    // Immortality uses, sets it). Once immortality has been used, both are re-asserted every
+    // frame so no other mod can leave them stuck. Levitation and controlling an AI (with
+    // Protect My Body) also block damage.
     static bool immortalTouched = false;
+    static void* lastUnit = nullptr;
     bool blockDamage = f.immortal || f.levitate || (f.possessProtect && SelfPossessing());
+    void* unit = sqf::Entity(p);
+    // Turning it off, and every new unit (mission start, respawn): drop SQF Hamon's CBA
+    // damage-block reasons too, so a saved SQF profile can't keep you immortal.
+    if (!blockDamage && (s_applied.immortal || unit != lastUnit)) {
+        for (const char* reason : {"hamon_god", "hamon_lev", "hamon_possess"})
+            eu::CallModFn("CBA_fnc_setStatusEffect",
+                          sqf::MakeArray({p, GameValue::String("blockDamage"), GameValue::String(reason), GameValue::Bool(false)}));
+    }
+    lastUnit = unit;
     if (blockDamage) immortalTouched = true;
-    if (immortalTouched) Call(rva::b_allowDamage, p, GameValue::Bool(!blockDamage));
-    s_applied.immortal = f.immortal;
+    if (immortalTouched) eu::SetDamageAllowed(p, !blockDamage);
+    s_applied.immortal = blockDamage;
 
     if (f.levitate) Levitate(p, f.levSpeed);
 
@@ -96,6 +111,15 @@ __declspec(noinline) void ApplyUnsafe() {
     if (f.stamina) {
         Call(rva::b_enableStamina, p, GameValue::Bool(false));
         Call(rva::b_setFatigue, p, GameValue::Number(0.0f));
+        // ACE Advanced Fatigue keeps its own reserves (missionNamespace, for the local player);
+        // hold them full, as Hamon does. Enhanced Movement reads ACE's.
+        if (eu::HasAceFatigue()) {
+            eu::SetNsVar("ace_advanced_fatigue_anReserve", GameValue::Number(2300.0f));
+            eu::SetNsVar("ace_advanced_fatigue_anFatigue", GameValue::Number(0.0f));
+            eu::SetNsVar("ace_advanced_fatigue_muscleDamage", GameValue::Number(0.0f));
+            eu::SetNsVar("ace_advanced_fatigue_ae1Reserve", GameValue::Number(4000000.0f));
+            eu::SetNsVar("ace_advanced_fatigue_ae2Reserve", GameValue::Number(84000.0f));
+        }
     } else if (s_applied.stamina) {
         Call(rva::b_enableStamina, p, GameValue::Bool(true));
     }
@@ -113,8 +137,12 @@ __declspec(noinline) void ApplyUnsafe() {
     else if (s_applied.noSway) Call(rva::b_setCustomAimCoef, p, GameValue::Number(1.0f));
     s_applied.noSway = f.noSway;
 
-    if (f.autoHeal && Call(rva::u_damage, p).AsNumber() > 0.0f)
-        Call(rva::b_setDamage, p, GameValue::Number(0.0f));
+    // Auto Heal: once a second, vanilla damage or ACE wounds/blood/pain/unconscious -> full heal.
+    static ULONGLONG healNext = 0;
+    if (f.autoHeal && GetTickCount64() >= healNext) {
+        healNext = GetTickCount64() + 1000;
+        if (eu::IsHurt(p)) eu::HealUnit(p);
+    }
 
     if (f.infAmmo) {
         GameValue muzzle = Call(rva::u_currentMuzzle, p);
@@ -125,7 +153,7 @@ __declspec(noinline) void ApplyUnsafe() {
 
 __declspec(noinline) void HealUnsafe() {
     GameValue p = Call(rva::n_player);
-    if (!p.IsNil()) Call(rva::b_setDamage, p, GameValue::Number(0.0f));
+    if (!p.IsNil()) eu::HealUnit(p);
 }
 
 __declspec(noinline) void SuicideUnsafe() {
@@ -193,14 +221,55 @@ void FeaturesTick()    {
 }
 bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
 
-static int s_dmgAllowed = -1;
-static void DamageAllowedUnsafe() {
+// ---- damage diagnostics (Debug > Damage) ----
+
+static char s_diag[4][96];
+static void DamageDiagUnsafe() {
+    namespace c = sqf::cmd;
+    for (auto& l : s_diag) l[0] = 0;
     GameValue p = Call(rva::n_player);
-    s_dmgAllowed = p.IsNil() ? -1 : (Call(sqf::cmd::u_isDamageAllowed__OBJECT, p).AsBool() ? 1 : 0);
+    if (p.IsNil()) return;
+    snprintf(s_diag[0], sizeof s_diag[0], "%s", Call(c::u_isDamageAllowed__OBJECT, p).AsBool() ? "yes" : "NO");
+    GameValue ace = eu::ObjVar(p, "ace_medical_allowDamage", GameValue());
+    snprintf(s_diag[1], sizeof s_diag[1], "%s", !eu::HasAceMedical() ? "ACE medical not loaded"
+                                              : ace.IsNil() ? "not set (yes)" : (ace.AsBool() ? "yes" : "NO"));
+    const FeatureState& f = g_feat;
+    bool poss = f.possessProtect && SelfPossessing();
+    snprintf(s_diag[2], sizeof s_diag[2], "%s%s%s%s", f.immortal ? "Immortality " : "", f.levitate ? "Levitation " : "",
+             poss ? "Controlling AI " : "", (f.immortal || f.levitate || poss) ? "" : "none");
+    snprintf(s_diag[3], sizeof s_diag[3], "hidden %s, captive %s",
+             Call(c::u_isObjectHidden__OBJECT, p).AsBool() ? "YES" : "no", Call(c::u_captive, p).AsBool() ? "YES" : "no");
 }
-const char* FeaturesDamageState() {
-    if (!Run(DamageAllowedUnsafe, "isDamageAllowed")) return "-";
-    return s_dmgAllowed < 0 ? "-" : (s_dmgAllowed ? "yes (killable)" : "no (immortal)");
+const char* FeaturesDamageDiag(int line) {
+    if (line < 0 || line > 3 || !Run(DamageDiagUnsafe, "damage diag")) return "-";
+    return s_diag[line];
+}
+
+// Every variable on your unit that could gate damage (ACE, CBA status effects, other mods).
+static void LogDamageStateUnsafe() {
+    namespace c = sqf::cmd;
+    GameValue p = Call(rva::n_player);
+    if (p.IsNil()) return;
+    Log("damage state: isDamageAllowed=%d damage=%.3f hidden=%d captive=%d",
+        Call(c::u_isDamageAllowed__OBJECT, p).AsBool(), Call(c::u_damage__OBJECT, p).AsNumber(),
+        Call(c::u_isObjectHidden__OBJECT, p).AsBool(), Call(c::u_captive, p).AsBool());
+    GameValue names = Call(c::u_allVariables__OBJECT, p);
+    int shown = 0;
+    for (int i = 0, n = sqf::ArrCount(names); i < n; ++i) {
+        std::string name = sqf::ArrAt(names, i).AsString();
+        if (name.find("damage") == std::string::npos && name.find("status") == std::string::npos &&
+            name.find("god") == std::string::npos && name.find("immortal") == std::string::npos &&
+            name.find("medical") == std::string::npos && name.find("hmn") == std::string::npos) continue;
+        GameValue v = Call(c::b_getVariable__OBJECT__STRING, p, GameValue::String(name.c_str()));
+        std::string text = v.IsNil() ? "nil" : Call(c::u_str__ANY, v).AsString();
+        if (text.size() > 300) text = text.substr(0, 300) + "...";
+        Log("  %s = %s", name.c_str(), text.c_str());
+        ++shown;
+    }
+    Log("damage state: %d matching of %d variables on your unit", shown, sqf::ArrCount(names));
+}
+void FeaturesLogDamageState() {
+    if (Run(LogDamageStateUnsafe, "damage state log")) Notify("Damage state written to hamon.log.");
 }
 bool FeaturesHeal()    { return Run(HealUnsafe, "Refill Health"); }
 bool FeaturesSuicide() { return Run(SuicideUnsafe, "Suicide"); }
