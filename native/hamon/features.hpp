@@ -12,6 +12,8 @@ struct FeatureState {
     bool  captive   = false;   // Ignored By Enemies -> setCaptive true (Hamon: CBA setCaptive)
     bool  invisible = false;   // Invisibility     -> hideObject true (Hamon: CBA setHidden)
     float superRun  = 1.0f;    // Super Run        -> setAnimSpeedCoef, 1..3
+    bool  levitate  = false;   // Levitation       -> fly along the camera with move keys; no damage
+    float levSpeed  = 10.0f;   // Levitation Speed -> m/s (x3 while sprinting), 1..100
     bool  noRecoil  = false;   // No Recoil        -> setUnitRecoilCoefficient 0
     bool  noSway    = false;   // No Sway          -> setCustomAimCoef 0
     bool  infAmmo   = false;   // Infinite Ammo    -> setAmmo [currentMuzzle, big] each frame

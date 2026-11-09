@@ -28,6 +28,41 @@ bool    s_disabled = false;
 
 bool NotOne(float v) { return std::fabs(v - 1.0f) > 0.001f; }
 
+// Hamon fn_tabself.sqf "Levitation": move along the camera with the movement keys (sprint x3),
+// never below the terrain, velocity zeroed, then setPosASL. Runs every frame; with no keys
+// held it just holds you in place. Only on foot.
+void Levitate(const GameValue& p, float levSpeed) {
+    auto N = [](float v) { return GameValue::Number(v); };
+    if (!Call(rva::u_isNull, Call(rva::u_objectParent, p)).AsBool()) return;   // in a vehicle
+
+    GameValue dv = Call(rva::u_getCameraViewDirection, p);
+    float d[3] = {sqf::ArrF(dv, 0), sqf::ArrF(dv, 1), sqf::ArrF(dv, 2)};
+    float rx = d[1], ry = -d[0];                       // look x up = (dy, -dx, 0)
+    float rl = std::sqrt(rx * rx + ry * ry);
+    if (rl > 1e-4f) { rx /= rl; ry /= rl; } else { rx = ry = 0.0f; }
+
+    auto act = [](const char* a) { return Call(rva::u_inputAction, GameValue::String(a)).AsNumber(); };
+    float fwd  = act("MoveForward") - act("MoveBack");
+    float side = act("TurnRight") - act("TurnLeft");
+    float speed = levSpeed * (act("Turbo") > 0.0f ? 3.0f : 1.0f);
+    float dt = Call(rva::n_diag_deltaTime).AsNumber();
+    if (dt < 0.0f) dt = 0.0f;
+    if (dt > 0.1f) dt = 0.1f;                          // no huge jump after a hitch
+
+    GameValue pp = Call(rva::u_getPosASL, p);
+    float step = speed * dt;
+    float pos[3] = {
+        sqf::ArrF(pp, 0) + (d[0] * fwd + rx * side) * step,
+        sqf::ArrF(pp, 1) + (d[1] * fwd + ry * side) * step,
+        sqf::ArrF(pp, 2) + (d[2] * fwd) * step,
+    };
+    float ground = Call(rva::u_getTerrainHeightASL, sqf::MakeArray({N(pos[0]), N(pos[1])})).AsNumber();
+    if (pos[2] < ground) pos[2] = ground;
+
+    Call(rva::b_setVelocity, p, sqf::MakeArray({N(0), N(0), N(0)}));
+    Call(rva::b_setPosASL, p, sqf::MakeArray({N(pos[0]), N(pos[1]), N(pos[2])}));
+}
+
 // ---- engine calls (may fault; only reached through SafeRun) ----
 
 __declspec(noinline) void ApplyUnsafe() {
@@ -38,10 +73,14 @@ __declspec(noinline) void ApplyUnsafe() {
     // Re-assert the damage state every frame once immortality has been used, so other mods
     // (ACE medical, etc.) that also touch allowDamage can't leave it stuck on. Off => every
     // frame allowDamage true, which reliably makes you killable again.
+    // Levitation also blocks damage (Hamon: CBA blockDamage "hamon_lev").
     static bool immortalTouched = false;
-    if (f.immortal) immortalTouched = true;
-    if (immortalTouched) Call(rva::b_allowDamage, p, GameValue::Bool(!f.immortal));
+    bool blockDamage = f.immortal || f.levitate;
+    if (blockDamage) immortalTouched = true;
+    if (immortalTouched) Call(rva::b_allowDamage, p, GameValue::Bool(!blockDamage));
     s_applied.immortal = f.immortal;
+
+    if (f.levitate) Levitate(p, f.levSpeed);
 
     if (f.captive) Call(rva::b_setCaptive, p, GameValue::Bool(true));
     else if (s_applied.captive) Call(rva::b_setCaptive, p, GameValue::Bool(false));

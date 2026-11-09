@@ -52,6 +52,13 @@ namespace rva {
     constexpr uintptr_t u_createVehicle = 0x54aa60;    // createVehicle ARRAY -> OBJECT
     constexpr uintptr_t b_setVelocity   = 0x523fd0;    // OBJECT setVelocity ARRAY
     constexpr uintptr_t b_setVectorDirAndUp = 0x523970; // OBJECT setVectorDirAndUp ARRAY
+    constexpr uintptr_t u_isNull        = 0x518ff0;    // isNull OBJECT -> BOOL
+    constexpr uintptr_t u_getCameraViewDirection = 0x50e440; // OBJECT -> ARRAY
+    constexpr uintptr_t u_inputAction   = 0x4870f0;    // inputAction STRING -> SCALAR
+    constexpr uintptr_t u_objectParent  = 0x4904d0;    // objectParent OBJECT -> OBJECT
+    constexpr uintptr_t u_getTerrainHeightASL = 0x497940; // ARRAY -> SCALAR
+    constexpr uintptr_t b_setPosASL     = 0x5216e0;    // OBJECT setPosASL ARRAY
+    constexpr uintptr_t n_diag_deltaTime = 0x887e00;   // diag_deltaTime -> SCALAR
     constexpr uintptr_t u_position      = 0x5121f0;    // position OBJECT -> ARRAY (AGL)
     constexpr uintptr_t u_velocity      = 0x516ea0;    // velocity OBJECT -> ARRAY
     // Array construction helpers and the ARRAY GameType global.

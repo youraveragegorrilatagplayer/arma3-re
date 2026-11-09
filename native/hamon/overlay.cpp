@@ -106,6 +106,8 @@ static Node BuildRoot() {
     return List("HAMON", {
         List("Self", {
             List("Movement", {
+                Toggle("Levitation", "Fly freely: movement keys move you where you look, sprint is 3x. No damage while on.", &g_feat.levitate),
+                Slider("Levitation Speed", "Metres per second.", &g_feat.levSpeed, 1.0f, 100.0f, 1.0f),
                 Slider("Super Run", "Animation speed multiplier for your unit. 1.0 is normal.", &g_feat.superRun, 1.0f, 3.0f, 0.1f),
             }),
             List("Appearance", {
