@@ -39,6 +39,10 @@ struct FeatureState {
     int   nvColour     = 0;      // Night Vision: ACE tint (0 = goggles' own)
     bool  nvPerfect    = false;  // Night Vision: ACE perfect image
 
+    // World (esp.cpp)
+    bool  espEnemies    = false; // Enemy ESP: dot over hostile units
+    float espRange      = 1000.0f; // metres, 100..3000
+
     // Shot features (weapons.cpp)
     bool  explosive     = false; // Explosive Hits
     int   explosionType = 0;     // Small, Large, Grenade, Bomb
@@ -83,6 +87,8 @@ bool FeaturesLaunchMissile(); // Launch a missile in the look direction
 // Run an engine-calling function under SEH, only in a singleplayer world. A fault disables
 // native features until the DLL is reloaded. For the other feature modules.
 bool FeaturesRun(void (*fn)(), const char* what);
+bool FeaturesStopped();   // a fault stopped every feature (shown in the menu header)
+void FeaturesRestart();   // clear that after a fault (Debug > Restart Native Features)
 
 // Debug > Damage: 0 engine isDamageAllowed, 1 ACE ace_medical_allowDamage, 2 native features
 // blocking damage, 3 hidden/captive. FeaturesLogDamageState dumps the unit's related variables.

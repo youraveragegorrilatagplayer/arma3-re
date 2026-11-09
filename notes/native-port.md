@@ -209,6 +209,18 @@ Immortality uses, sets it). The native code only reset the engine one. Now:
 
 Unconfirmed: that the reported case was the ACE switch. The Debug > Damage page settles it.
 
+### Infinite Ammo in vehicles, staying in line, Enemy ESP (2026-11-09)
+
+- Infinite Ammo only ever refilled `currentMuzzle player` (your infantry weapon), so vehicle and
+  static guns ran dry. On foot it now tops the magazine up to its config `count` (Hamon's logic);
+  in any vehicle it runs `setVehicleAmmo 1` every 250 ms.
+- Vehicle Invisibility re-asserts every second; spawned-indestructible vehicles every 2 s.
+- A fault in any engine call stops all native features (unchanged), but now says so: a toast,
+  "[FEATURES STOPPED]" in the menu header, and Debug > Restart Native Features.
+- World > Enemy ESP (`hamon/esp.cpp`): every 500 ms, `allUnits` filtered to hostile units in
+  range (alive, not captive, `getFriend` < 0.6 from your side); every frame each one's `eyePos` ->
+  `worldToScreen`, mapped through the safe zone to the full view, drawn as a red dot with distance.
+
 ### Self features
 
 Applied immediately on a menu change and re-applied once a second (so they survive respawn).

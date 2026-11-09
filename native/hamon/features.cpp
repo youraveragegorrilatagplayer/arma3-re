@@ -11,6 +11,7 @@
 #include "self_more.hpp" // SelfPossessing, SelfMoreTick
 #include "vehicle.hpp"   // VehicleTick
 #include "weapons.hpp"   // WeaponsTick
+#include "esp.hpp"       // EspTick
 #include "log.hpp"
 
 namespace hamon {
@@ -144,10 +145,26 @@ __declspec(noinline) void ApplyUnsafe() {
         if (eu::IsHurt(p)) eu::HealUnit(p);
     }
 
+    // Infinite Ammo. On foot: the loaded magazine topped up to its capacity every frame (Hamon).
+    // In a vehicle or static weapon: the vehicle rearmed 4 times a second, so the gun you're
+    // on never runs dry (Hamon refilled it on each shot; there's no Fired event natively).
+    static ULONGLONG vehAmmoNext = 0;
     if (f.infAmmo) {
-        GameValue muzzle = Call(rva::u_currentMuzzle, p);
-        if (muzzle.AsString()[0])   // "" when no weapon
-            Call(rva::b_setAmmo, p, sqf::MakeArray({muzzle, GameValue::Number(999999.0f)}));
+        GameValue veh = Call(rva::u_objectParent, p);
+        if (!Call(rva::u_isNull, veh).AsBool()) {
+            if (GetTickCount64() >= vehAmmoNext) {
+                vehAmmoNext = GetTickCount64() + 250;
+                Call(sqf::cmd::b_setVehicleAmmo, veh, GameValue::Number(1.0f));
+            }
+        } else {
+            GameValue muzzle = Call(rva::u_currentMuzzle, p);
+            std::string mag = Call(sqf::cmd::u_currentMagazine__OBJECT, p).AsString();
+            if (muzzle.AsString()[0] && !mag.empty()) {   // "" when no weapon / no magazine
+                float cap = eu::CfgNum(eu::Cfg(eu::Cfg(eu::ConfigFile(), "CfgMagazines"), mag.c_str()), "count");
+                if (cap > 0.0f && Call(sqf::cmd::b_ammo__OBJECT__STRING, p, muzzle).AsNumber() < cap)
+                    Call(rva::b_setAmmo, p, sqf::MakeArray({muzzle, GameValue::Number(cap)}));
+            }
+        }
     }
 }
 
@@ -206,7 +223,8 @@ bool Run(void (*fn)(), const char* what) {
     if (s_disabled || !SpActive()) return false;
     if (SafeRun(fn)) return true;
     s_disabled = true;
-    Log("fault in %s; native features disabled until the DLL is reloaded", what);
+    Log("fault in %s; native features stopped (Debug > Restart Native Features, or reload the DLL)", what);
+    Notify("Native features stopped after an error in %s. Debug > Restart Native Features.", what);
     return false;
 }
 
@@ -218,8 +236,16 @@ void FeaturesTick()    {
     WeaponsTick();                        // same (Infinite Ammo refills in ApplyUnsafe)
     Run(ApplyUnsafe, "feature tick");
     VehicleTick();
+    EspTick();
 }
 bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
+bool FeaturesStopped() { return s_disabled; }
+void FeaturesRestart() {
+    if (!s_disabled) { Notify("Native features are running."); return; }
+    s_disabled = false;
+    Log("native features restarted from the menu");
+    Notify("Native features restarted.");
+}
 
 // ---- damage diagnostics (Debug > Damage) ----
 
