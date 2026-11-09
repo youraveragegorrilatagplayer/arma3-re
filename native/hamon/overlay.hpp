@@ -18,5 +18,6 @@ bool  SafeTypeOfPlayer(char* out, unsigned n); // typeOf player into out; false 
 bool  SafeSystemChat(const char* msg);         // systemChat msg; false on fault
 bool  SafeEntityPtr(unsigned long long* out);  // player entity address, read directly; false on fault
 bool  SafeVelocity(float xyz[3]);              // player velocity Vec3, read from the struct
+int   SafeEspPoints(float* xy, int maxN);      // units' [east,north] offsets from the player; count
 
 }  // namespace hamon

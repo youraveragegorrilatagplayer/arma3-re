@@ -72,6 +72,10 @@ static Node Info(const char* n, const char* d, const char* (*i)()) {
 
 static void SetVisible(bool v);
 
+// radar state (drawn every frame when on, menu open or not)
+static bool  s_radar      = false;
+static float s_radarRange = 200.0f;   // metres to the radar edge
+
 static void ActChat()    { SafeSystemChat("[Hamon] systemChat from the native menu."); }
 static void ActHeal()    { FeaturesHeal(); }
 static void ActSuicide() { SetVisible(false); FeaturesSuicide(); }
@@ -106,7 +110,10 @@ static Node BuildRoot() {
             Action("Suicide",            "Kills your unit.",                      ActSuicide),
         }),
         List("Vehicle", {Info("(fn_tabvehicle.sqf)", "Not ported yet.", nullptr)}),
-        List("World",   {Info("(fn_tabworld.sqf)",   "Not ported yet.", nullptr)}),
+        List("World", {
+            Toggle("Unit Radar", "Top-down radar of every unit, read from memory.", &s_radar),
+            Slider("Radar Range", "Metres shown to the radar edge.", &s_radarRange, 50.0f, 1000.0f, 50.0f),
+        }),
         List("Game",    {Info("(fn_tabgame.sqf)",    "Not ported yet.", nullptr)}),
         List("Debug", {
             List("Via command handlers", {
@@ -373,16 +380,47 @@ static void DrawMenu() {
     }
 }
 
+// Top-down radar: player at centre, north up, a dot per unit from its east/north offset.
+static void DrawRadar() {
+    using namespace design;
+    ImGuiIO& io = ImGui::GetIO();
+    float s = io.DisplaySize.y / 1080.0f;
+    float r = 150.0f * s;                       // radar radius in pixels
+    float cx = 40.0f * s + r, cy = io.DisplaySize.y * 0.5f;
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+
+    dl->AddRectFilled(ImVec2(cx - r, cy - r), ImVec2(cx + r, cy + r), IM_COL32(0, 0, 0, 120));
+    dl->AddRect(ImVec2(cx - r, cy - r), ImVec2(cx + r, cy + r), ACCENT, 0, 0, 1.5f * s);
+    dl->AddLine(ImVec2(cx - r, cy), ImVec2(cx + r, cy), IM_COL32(255, 255, 255, 40));
+    dl->AddLine(ImVec2(cx, cy - r), ImVec2(cx, cy + r), IM_COL32(255, 255, 255, 40));
+    dl->AddText(s_font, 14.0f * s, ImVec2(cx - 4 * s, cy - r + 2 * s), TEXT_DIM, "N");
+
+    static float pts[512 * 2];
+    int n = SafeEspPoints(pts, 512);
+    float range = s_radarRange > 1.0f ? s_radarRange : 1.0f;
+    for (int i = 0; i < n; ++i) {
+        float east = pts[i * 2], north = pts[i * 2 + 1];
+        float px = cx + east / range * r;       // east -> right
+        float py = cy - north / range * r;      // north -> up
+        if (px < cx - r || px > cx + r || py < cy - r || py > cy + r) continue;
+        dl->AddCircleFilled(ImVec2(px, py), 3.0f * s, IM_COL32(255, 60, 60, 255));
+    }
+    dl->AddCircleFilled(ImVec2(cx, cy), 3.5f * s, TEXT_SEL);   // player
+    char lbl[48]; snprintf(lbl, sizeof lbl, "RADAR  %d units  %.0fm", n, range);
+    dl->AddText(s_font, 14.0f * s, ImVec2(cx - r, cy + r + 2 * s), TEXT_DIM, lbl);
+}
+
 bool OverlayVisible() { return s_visible; }
 
 void OverlayRender(IDXGISwapChain* sc) {
     if (!s_init && !Init(sc)) return;
-    if (!s_visible) return;
+    if (!s_visible && !s_radar) return;
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
-    DrawMenu();
+    if (s_radar) DrawRadar();
+    if (s_visible) DrawMenu();
     ImGui::Render();
 
     ID3D11Texture2D* backbuffer = nullptr;

@@ -51,6 +51,30 @@ __declspec(noinline) static void* PlayerEntityUnsafe() {
     using Fn = void* (*)(const sqf::GameValue*);
     return sqf::At<Fn>(sqf::rva::fn_entityFromValue)(&p);
 }
+// ESP: player position + every unit's position, returning each unit's offset from the player
+// as [east, north] metres. Walks the allUnits array directly; positions via getPosASL.
+__declspec(noinline) static int EspPointsUnsafe(float* xy, int maxN) {
+    sqf::GameValue player = sqf::Call(sqf::rva::n_player);
+    if (player.IsNil()) return 0;
+    sqf::GameValue pp = sqf::Call(sqf::rva::u_getPosASL, player);
+    float px = sqf::ArrF(pp, 0), py = sqf::ArrF(pp, 1);
+
+    sqf::GameValue units = sqf::Call(sqf::rva::n_allUnits);
+    int count = sqf::ArrCount(units);
+    const sqf::GameValue* elems = sqf::ArrElems(units);
+    if (!elems) return 0;
+    int out = 0;
+    for (int i = 0; i < count && out < maxN; ++i) {
+        sqf::GameValue up = sqf::Call(sqf::rva::u_getPosASL, elems[i]);
+        float ux = sqf::ArrF(up, 0), uy = sqf::ArrF(up, 1);
+        if (ux == 0.0f && uy == 0.0f) continue;
+        if (ux == px && uy == py) continue;             // skip the player
+        xy[out * 2] = ux - px; xy[out * 2 + 1] = uy - py;
+        ++out;
+    }
+    return out;
+}
+
 __declspec(noinline) static bool VelocityUnsafe(float v[3]) {
     char* ent = static_cast<char*>(PlayerEntityUnsafe());
     if (!ent) return false;
@@ -79,6 +103,10 @@ bool SafeEntityPtr(unsigned long long* out) {
 }
 bool SafeVelocity(float v[3]) {
     __try { return VelocityUnsafe(v); } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+int SafeEspPoints(float* xy, int maxN) {
+    if (!SpActive()) return 0;
+    __try { return EspPointsUnsafe(xy, maxN); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
 }
 }  // namespace hamon
 

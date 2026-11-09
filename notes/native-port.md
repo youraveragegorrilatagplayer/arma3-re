@@ -108,6 +108,19 @@ effects (CBA isn't required by the native layer):
 | Super Run | `setAnimSpeedCoef` 1..3 (back to 1 when set to 1) |
 | Suicide | `setDamage 1` |
 
+### ESP radar (World > Unit Radar)
+
+Direct-memory demo, drawn every frame (menu open or not). `SafeEspPoints` calls `allUnits`,
+walks the returned array directly in memory (`sqf::ArrElems`/`ArrCount`/`ArrF` read element
+pointer at `data+0x18`, count at `+0x20`, scalar float at `+0x18`), reads each unit's position
+via the `getPosASL` handler, and returns each one's [east, north] offset from the player. The
+overlay plots them north-up on a top-down radar. Positions come through a handler (the position
+offset is behind a virtual call returning the transform matrix; the velocity-style flat read
+didn't apply); enumeration and the array reads are direct. On-screen boxes need world-to-screen
+(the `worldToScreen` handler or the view-projection matrix) and are not done yet.
+
+### Self features
+
 Applied immediately on a menu change and re-applied once a second (so they survive respawn).
 Switching a feature off sends the reverse command once, which overrides anything the mission set
 (e.g. a mission's own `allowDamage false`). Toggle state persists across missions in a session.

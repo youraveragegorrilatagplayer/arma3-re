@@ -43,6 +43,8 @@ namespace rva {
     constexpr uintptr_t b_setFatigue    = 0x51f1a0;   // OBJECT setFatigue SCALAR
     constexpr uintptr_t b_enableStamina = 0x877620;   // OBJECT enableStamina BOOL
     constexpr uintptr_t b_setAnimSpeedCoef = 0x877cb0; // OBJECT setAnimSpeedCoef SCALAR
+    constexpr uintptr_t n_allUnits      = 0x889380;   // allUnits -> ARRAY
+    constexpr uintptr_t u_getPosASL     = 0x512410;   // getPosASL OBJECT -> ARRAY
     // Engine helper (not a command): unwrap an OBJECT GameValue to its raw entity pointer.
     constexpr uintptr_t fn_entityFromValue = 0x8df6f0;
 }
@@ -140,6 +142,18 @@ static_assert(sizeof(GameValue) == 0x10, "GameValue is two pointers");
 using NularFn  = GameValue* (*)(GameValue* ret, GameState* gs);
 using UnaryFn  = GameValue* (*)(GameValue* ret, GameState* gs, const GameValue* right);
 using BinaryFn = GameValue* (*)(GameValue* ret, GameState* gs, const GameValue* left, const GameValue* right);
+
+// ARRAY payload (direct reads): element pointer at data+0x18, int32 count at data+0x20,
+// each element a 16-byte GameValue.
+inline int ArrCount(const GameValue& a) { return a.data ? *reinterpret_cast<int*>(reinterpret_cast<char*>(a.data) + 0x20) : 0; }
+inline const GameValue* ArrElems(const GameValue& a) {
+    return a.data ? *reinterpret_cast<const GameValue**>(reinterpret_cast<char*>(a.data) + 0x18) : nullptr;
+}
+inline float ArrF(const GameValue& a, int i) {   // element i as a scalar float
+    const GameValue* e = ArrElems(a);
+    if (!e || i < 0 || i >= ArrCount(a) || !e[i].data) return 0.0f;
+    return *reinterpret_cast<float*>(reinterpret_cast<char*>(e[i].data) + 0x18);
+}
 
 inline GameState* State() { return At<GameState*>(rva::GameState); }
 inline World* GWorld() { return *At<World**>(rva::GWorldPtr); }
