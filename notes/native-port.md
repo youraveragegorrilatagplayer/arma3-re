@@ -173,6 +173,26 @@ Gaps and differences:
 - Not ported: Search (needs a text prompt), Vehicle Mouse Aim, Paradrop All Cargo (ACE and
   Antistasi SQF functions), Antistasi vehicle registration on spawn.
 
+### Shot features (`hamon/weapons.cpp`)
+
+Explosive Hits, Rapid Fire, Flat Ballistics, One-Hit Kill, Ammo Swap and Teleport Gun from
+`fn_tabself.sqf`. Hamon hangs these on FiredMan; natively a shot is your current muzzle's ammo
+dropping (on foot), and the projectile is found with `nearestObjects [player, [ammo class], 60]`
+filtered by `getShotParents` (how scripts found shots before Fired passed the projectile).
+Tracked shots are followed every frame; when one disappears, `lineIntersectsSurfaces` along its
+last 0.15 s of travel gives the hit point and object. If no projectile is found (logged once),
+Explosive Hits / One-Hit Kill / Teleport Gun fall back to a raycast along your aim, landing after
+the estimated flight time; Flat Ballistics and Ammo Swap need the projectile.
+
+Differences: on-foot shots only (Hamon's FiredMan also covered vehicle weapons for the hit
+effects); Ammo Swap sets `setShotParents` so kills count as yours; Silent Aim's re-aiming is not
+part of this port. Rapid Fire sets the reload time to 0 every frame instead of after each shot.
+
+Immortality fix: when the vehicle you're in is destroyed while you're immortal, the engine skips
+the crew kill and you'd sit in the wreck even after turning Immortality off. Vehicle tick now
+moves you out of any destroyed vehicle you're alive in. Debug > "Damage allowed" shows the
+engine's `isDamageAllowed` for you.
+
 ### Self features
 
 Applied immediately on a menu change and re-applied once a second (so they survive respawn).

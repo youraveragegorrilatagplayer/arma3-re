@@ -7,6 +7,7 @@
 #include "overlay.hpp"   // SpActive
 #include "self_more.hpp" // SelfPossessing, SelfMoreTick
 #include "vehicle.hpp"   // VehicleTick
+#include "weapons.hpp"   // WeaponsTick
 #include "log.hpp"
 
 namespace hamon {
@@ -186,10 +187,21 @@ bool Run(void (*fn)(), const char* what) {
 void FeaturesApply()   { Run(ApplyUnsafe, "feature apply"); }
 void FeaturesTick()    {
     SelfMoreTick();                       // before ApplyUnsafe: shot detection reads ammo first
+    WeaponsTick();                        // same (Infinite Ammo refills in ApplyUnsafe)
     Run(ApplyUnsafe, "feature tick");
     VehicleTick();
 }
 bool FeaturesRun(void (*fn)(), const char* what) { return Run(fn, what); }
+
+static int s_dmgAllowed = -1;
+static void DamageAllowedUnsafe() {
+    GameValue p = Call(rva::n_player);
+    s_dmgAllowed = p.IsNil() ? -1 : (Call(sqf::cmd::u_isDamageAllowed__OBJECT, p).AsBool() ? 1 : 0);
+}
+const char* FeaturesDamageState() {
+    if (!Run(DamageAllowedUnsafe, "isDamageAllowed")) return "-";
+    return s_dmgAllowed < 0 ? "-" : (s_dmgAllowed ? "yes (killable)" : "no (immortal)");
+}
 bool FeaturesHeal()    { return Run(HealUnsafe, "Refill Health"); }
 bool FeaturesSuicide() { return Run(SuicideUnsafe, "Suicide"); }
 bool FeaturesLaunchMissile() { return Run(LaunchMissileUnsafe, "Launch Missile"); }
