@@ -118,6 +118,7 @@ static Node BuildRoot() {
                 List("Guided Missile", {
                     Action("Launch Missile", "Spawn the selected missile and fire it where you look (closes the menu).", ActMissile),
                     Select("Missile Type", "", &g_feat.missileType, kMissileOpts, 4),
+                    Slider("Missile Speed", "Launch speed in m/s.", &g_feat.missileSpeed, 50.0f, 400.0f, 10.0f),
                 }),
             }),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),

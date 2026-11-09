@@ -35,8 +35,12 @@ __declspec(noinline) void ApplyUnsafe() {
     if (p.IsNil() || !Call(rva::u_alive, p).AsBool()) return;
     const FeatureState& f = g_feat;
 
-    if (f.immortal) Call(rva::b_allowDamage, p, GameValue::Bool(false));
-    else if (s_applied.immortal) Call(rva::b_allowDamage, p, GameValue::Bool(true));
+    // Re-assert the damage state every frame once immortality has been used, so other mods
+    // (ACE medical, etc.) that also touch allowDamage can't leave it stuck on. Off => every
+    // frame allowDamage true, which reliably makes you killable again.
+    static bool immortalTouched = false;
+    if (f.immortal) immortalTouched = true;
+    if (immortalTouched) Call(rva::b_allowDamage, p, GameValue::Bool(!f.immortal));
     s_applied.immortal = f.immortal;
 
     if (f.captive) Call(rva::b_setCaptive, p, GameValue::Bool(true));
@@ -104,7 +108,8 @@ __declspec(noinline) void LaunchMissileUnsafe() {
     if (len < 0.001f) return;
     for (float& c : dir) c /= len;
     float st[3] = {p0[0] + dir[0] * 4, p0[1] + dir[1] * 4, p0[2] + dir[2] * 4};
-    const float speed = 180.0f;
+    float speed = g_feat.missileSpeed;
+    if (speed < 1.0f) speed = 1.0f;
 
     static const char* kClass[] = {"M_Titan_AT", "M_Scalpel_AT", "M_PG_AT", "Missile_AGM_02_F"};
     int mt = g_feat.missileType;

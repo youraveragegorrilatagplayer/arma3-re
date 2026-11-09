@@ -15,7 +15,8 @@ struct FeatureState {
     bool  noRecoil  = false;   // No Recoil        -> setUnitRecoilCoefficient 0
     bool  noSway    = false;   // No Sway          -> setCustomAimCoef 0
     bool  infAmmo   = false;   // Infinite Ammo    -> setAmmo [currentMuzzle, big] each frame
-    int   missileType = 0;     // Launch Missile ammo: 0 Titan, 1 Scalpel, 2 DAGR, 3 Macer
+    int   missileType  = 0;    // Launch Missile ammo: 0 Titan, 1 Scalpel, 2 DAGR, 3 Macer
+    float missileSpeed = 180.0f; // Launch Missile speed (m/s), 50..400
 };
 
 extern FeatureState g_feat;
