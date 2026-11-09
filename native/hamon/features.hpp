@@ -32,7 +32,7 @@ struct FeatureState {
     bool  lootClothing = false;  // Take Clothing Too
     bool  keepLoadout  = false;  // Keep Loadout After Respawn
     bool  deathMarker  = false;  // Death Marker
-    int   crateType    = 0;      // Supply crate: Ammo, Medical, Explosives, Launchers
+    int   crateType    = 0;      // Supply crate: Ammo, Medical, Explosives, Launchers, Arsenal Crate
     bool  quietShots   = false;  // Stealth: enemies forget you for 2 s after you fire
     bool  spottedAlert = false;  // Stealth: notify when an enemy group notices you
     bool  hamonNvg     = false;  // Night Vision: wear Hamon NVGs (grey ENVG-II)

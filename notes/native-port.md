@@ -143,8 +143,11 @@ Gaps and differences:
 - Healing is `setDamage 0`; with ACE medical loaded, wounds need ACE's own full heal (an SQF
   function, so backstop territory).
 - Looted backpacks keep their class (Hamon strips presets with `BIS_fnc_basicBackpack`).
-- Not ported: the Arsenal crate and Arsenal actions (BIS/ACE/Antistasi UI functions), Team's
-  map-click items and Give Loadout Preset (map click handler; other players), Loot Into Arsenal
+- Arsenal (added 2026-11-09): Self > Arsenal / Appearance > Open Arsenal (`ace_arsenal_fnc_openBox`,
+  else `["Open", [true]] spawn BIS_fnc_arsenal`), Self > Faction Arsenal (`JN_fnc_arsenal_handleAction`),
+  the Arsenal Crate option (`ace_arsenal_fnc_initBox`, else BIS "AmmoboxInit"), and Loot & Loadout >
+  Loot Into Arsenal (`A3A_fnc_empty`). All through `eu::CallModFn` / `eu::SpawnModFn`.
+- Not ported: Team's map-click items and Give Loadout Preset (map click handler; other players), Loot Into Arsenal
   (Antistasi), ACE cargo sizing of crates, ACE `refreshGoggleType` (the original NV tint is
   restored from saved values instead).
 - Hamon NVGs' extra thermal palettes come from Hamon's config patch, so they need the Hamon

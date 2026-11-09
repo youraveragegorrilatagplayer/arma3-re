@@ -104,7 +104,7 @@ static const char* const kExplosionOpts[] = {"Small", "Large", "Grenade", "Bomb"
 static const char* const kOhkOpts[]       = {"Infantry", "Vehicles", "Everything"};
 static const char* const kSwapOpts[]      = {"30mm HE", "30mm APFSDS", "120mm HE", "120mm APFSDS", "40mm Grenade", "Bomb (GBU-12)"};
 static const char* const kRoleOpts[]    = {"Rifleman", "Medic", "Anti-Tank", "Machine Gunner", "Anti-Air"};
-static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers"};
+static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers", "Arsenal Crate"};
 static const char* const kNvOpts[]      = {"Goggles' Own", "Green", "White Phosphor", "Black & White", "Amber",
                                            "Red", "Blue", "Cyan", "Purple", "Pink"};
 
@@ -263,6 +263,7 @@ static Node BuildRoot() {
                 Slider("Super Run", "Animation speed multiplier for your unit. 1.0 is normal.", &g_feat.superRun, 1.0f, 3.0f, 0.1f),
             }),
             List("Appearance", {
+                Action("Open Arsenal", "Full arsenal with every item from your loaded mods (ACE Arsenal when ACE is loaded).", SelfArsenal),
                 Toggle("Invisibility", "Hides your unit from everyone, including yourself.", &g_feat.invisible),
             }),
             List("Weapons", {
@@ -330,6 +331,7 @@ static Node BuildRoot() {
                 Action("Loot Into Backpack", "Takes everything from bodies and dropped gear near you (gives you a Carryall if needed).", SelfLootBackpack),
                 Action("Loot Into Vehicle", "Same, into the vehicle you're in (or your last one, or the one you're looking at).", SelfLootVehicle),
                 Action("Loot Into New Crate", "Same, into a new supply crate in front of you.", SelfLootCrate),
+                Action("Loot Into Arsenal", "Same, straight into Antistasi's faction arsenal through Antistasi's own transfer.", SelfLootArsenal),
                 List("Load Preset", {
                     Action("Load Preset 1", "", ActPresetLoad<0>), Action("Load Preset 2", "", ActPresetLoad<1>),
                     Action("Load Preset 3", "", ActPresetLoad<2>), Action("Load Preset 4", "", ActPresetLoad<3>),
@@ -343,9 +345,11 @@ static Node BuildRoot() {
                 Toggle("Keep Loadout After Respawn", "You respawn with whatever you had when you died.", &g_feat.keepLoadout),
                 Toggle("Death Marker", "Marks where you last died on your map (only you see it).", &g_feat.deathMarker),
                 Action("Restore Death Loadout", "Puts your loadout back to what you had when you last died.", SelfRestoreDeathLoadout),
-                Select("Crate", "", &g_feat.crateType, kCrateOpts, 4),
+                Select("Crate", "Arsenal Crate: a crate with the full arsenal on it (ACE or BIS).", &g_feat.crateType, kCrateOpts, 5),
                 Action("Spawn Crate", "Spawns the chosen crate in front of you.", SelfSpawnCrate),
             }),
+            Action("Arsenal",            "Full arsenal with every item from your loaded mods (ACE Arsenal when ACE is loaded).", SelfArsenal),
+            Action("Faction Arsenal",    "Opens Antistasi's faction arsenal from anywhere (only unlocked items, like at HQ).", SelfFactionArsenal),
             Toggle("Immortality",        "You can't be damaged.",                 &g_feat.immortal),
             Toggle("Auto Heal",          "Heals you whenever you're hurt.",       &g_feat.autoHeal),
             Action("Refill Health",      "Fully heals you.",                      ActHeal),
