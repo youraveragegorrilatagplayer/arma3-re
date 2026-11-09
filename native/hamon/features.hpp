@@ -39,6 +39,17 @@ struct FeatureState {
     int   nvColour     = 0;      // Night Vision: ACE tint (0 = goggles' own)
     bool  nvPerfect    = false;  // Night Vision: ACE perfect image
 
+    // Shot features (weapons.cpp)
+    bool  explosive     = false; // Explosive Hits
+    int   explosionType = 0;     // Small, Large, Grenade, Bomb
+    bool  rapidFire     = false; // Rapid Fire (on foot)
+    bool  flat          = false; // Flat Ballistics: bullets keep heading and speed for 4 s
+    bool  ohk           = false; // One-Hit Kill
+    int   ohkMode       = 0;     // Infantry, Vehicles, Everything
+    bool  ammoSwap      = false; // Ammo Swap (on foot)
+    int   swapType      = 0;     // index into the Swap To list
+    bool  tpGun         = false; // Teleport Gun
+
     // Vehicle (vehicle.cpp)
     bool  vehGod        = false; // Indestructible: allowDamage false on the vehicle you're in
     bool  vehFuel       = false; // Infinite Fuel
@@ -72,5 +83,8 @@ bool FeaturesLaunchMissile(); // Launch a missile in the look direction
 // Run an engine-calling function under SEH, only in a singleplayer world. A fault disables
 // native features until the DLL is reloaded. For the other feature modules.
 bool FeaturesRun(void (*fn)(), const char* what);
+
+// The engine's own isDamageAllowed for the player, for the Debug tab ("-" when unavailable).
+const char* FeaturesDamageState();
 
 }  // namespace hamon

@@ -42,7 +42,7 @@ struct V {
     ULONGLONG cmNext = 0, cmBusyUntil = 0, spoofAt = 0;
 
     bool prevGod = false, prevHidden = false, prevMarkers = false;
-    ULONGLONG godNext = 0, fuelNext = 0, repairNext = 0, ammoNext = 0, flipNext = 0, markerNext = 0, threatNext = 0, trackNext = 0;
+    ULONGLONG godNext = 0, fuelNext = 0, repairNext = 0, ammoNext = 0, flipNext = 0, markerNext = 0, threatNext = 0, trackNext = 0, wreckNext = 0;
 };
 V& Vx() { static V* v = new V(); return *v; }
 
@@ -531,6 +531,15 @@ void TickUnsafe() {
     GameValue veh = Parent(p);
     bool inVeh = !IsNullObj(veh);
     if (inVeh && now >= s.trackNext) { s.trackNext = now + 1000; s.lastVehicle = veh; }
+
+    // Alive inside a destroyed vehicle (immortality skipped the crew kill when it blew up):
+    // get out instead of sitting in the wreck. Turning immortality off later can't undo the
+    // explosion, so without this you'd stay in the hull.
+    if (inVeh && !Alive(veh) && Alive(p) && now >= s.wreckNext) {
+        s.wreckNext = now + 500;
+        Call(c::u_moveOut__OBJECT, p);
+        Notify("Your vehicle was destroyed: you're out.");
+    }
 
     // Indestructible: the vehicle you're in, re-asserted every second (mods can reset it).
     if (g_feat.vehGod) {

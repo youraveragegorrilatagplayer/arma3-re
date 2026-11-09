@@ -99,6 +99,9 @@ static bool  s_radar      = false;
 static float s_radarRange = 200.0f;   // metres to the radar edge
 
 static const char* const kMissileOpts[] = {"Titan AT", "Scalpel", "DAGR", "Macer"};
+static const char* const kExplosionOpts[] = {"Small", "Large", "Grenade", "Bomb"};
+static const char* const kOhkOpts[]       = {"Infantry", "Vehicles", "Everything"};
+static const char* const kSwapOpts[]      = {"30mm HE", "30mm APFSDS", "120mm HE", "120mm APFSDS", "40mm Grenade", "Bomb (GBU-12)"};
 static const char* const kRoleOpts[]    = {"Rifleman", "Medic", "Anti-Tank", "Machine Gunner", "Anti-Air"};
 static const char* const kCrateOpts[]   = {"Ammo For My Weapons", "Medical", "Explosives", "Launchers"};
 static const char* const kNvOpts[]      = {"Goggles' Own", "Green", "White Phosphor", "Black & White", "Amber",
@@ -265,6 +268,18 @@ static Node BuildRoot() {
                 Toggle("Infinite Ammo", "Your current magazine is kept full every frame.", &g_feat.infAmmo),
                 Toggle("No Recoil",     "Weapon recoil kept at zero.",  &g_feat.noRecoil),
                 Toggle("No Sway",       "Weapon sway removed.",         &g_feat.noSway),
+                Toggle("Explosive Hits", "Your bullets explode where they land.", &g_feat.explosive),
+                Select("Explosion Type", "", &g_feat.explosionType, kExplosionOpts, 4),
+                Toggle("Rapid Fire", "No delay between shots on foot (vehicle weapons: Vehicle > Instant Reload).", &g_feat.rapidFire),
+                Toggle("Flat Ballistics", "Your bullets fly dead straight at full speed: no drop, no slowdown.", &g_feat.flat),
+                Divider("One-Hit Kill"),
+                Toggle("One-Hit Kill", "Whatever your bullets hit dies or is destroyed. Never affects players or vehicles with players inside.", &g_feat.ohk),
+                Select("One-Hit Kill Targets", "Everything also flattens buildings, walls and trees you shoot.", &g_feat.ohkMode, kOhkOpts, 3),
+                Divider("Ammo Swap"),
+                Toggle("Ammo Swap", "Replaces every shot you fire on foot with the ammo below. Careful up close with the big stuff.", &g_feat.ammoSwap),
+                Select("Swap To", "", &g_feat.swapType, kSwapOpts, 6),
+                Divider("Other"),
+                Toggle("Teleport Gun", "Teleports you to wherever your shots land.", &g_feat.tpGun),
                 List("Guided Missile", {
                     Action("Launch Missile", "Spawn the selected missile and fire it where you look (closes the menu).", ActMissile),
                     Select("Missile Type", "", &g_feat.missileType, kMissileOpts, 4),
@@ -348,6 +363,7 @@ static Node BuildRoot() {
                 Info("time",          "Mission time.",   InfoTime),
                 Info("diag_tickTime", "Engine tick.",    InfoTick),
                 Info("typeOf player", "Player class.",   InfoClass),
+                Info("Damage allowed", "The engine's isDamageAllowed for you: shows whether Immortality is really off.", FeaturesDamageState),
                 Action("Send systemChat test", "Fire a chat line natively.", ActChat),
             }),
             List("Direct memory (no handler)", {
